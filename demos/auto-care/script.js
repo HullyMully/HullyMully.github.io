@@ -69,8 +69,8 @@ addEventListener('scroll',schedule,{passive:true});addEventListener('resize',sch
 const categoryButtons=[...document.querySelectorAll('[data-category]')];
 const priceTabs=[...document.querySelectorAll('[data-price-tab]')];
 const priceGroups=[...document.querySelectorAll('[data-group]')];
-let selectedCategory=1, requestCategory=null;
-function chooseCategory(n){selectedCategory=n;categoryButtons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.category)===n)));priceGroups.forEach(g=>g.querySelectorAll('.price-value').forEach(v=>v.hidden=Number(v.dataset.cat)!==n));}
+let selectedCategory=1;
+function chooseCategory(n){selectedCategory=n;categoryButtons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.category)===n)));priceGroups.forEach(g=>g.querySelectorAll('.price-value').forEach(v=>v.hidden=Number(v.dataset.cat)!==n));syncQuote();}
 const pageSize=5, pricePagination=document.querySelector('.price-pagination'), pageCount=document.querySelector('#price-page-count'), prevPrice=document.querySelector('#price-prev'), nextPrice=document.querySelector('#price-next');
 let activePriceGroup=0, pricePage=0;
 function renderPricePage(){
@@ -141,7 +141,59 @@ function showImage(index){current=(index+gallery.length)%gallery.length;const im
 gallery.forEach((button,i)=>button.addEventListener('click',()=>{lastGallery=button;showImage(i);if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');document.querySelector('#gallery-close').focus()}));
 function closeGallery(){if(dialog.close)dialog.close();else dialog.removeAttribute('open')}
 document.querySelector('#gallery-close').addEventListener('click',closeGallery);document.querySelector('#gallery-prev').addEventListener('click',()=>showImage(current-1));document.querySelector('#gallery-next').addEventListener('click',()=>showImage(current+1));dialog.addEventListener('click',e=>{if(e.target===dialog)closeGallery()});dialog.addEventListener('close',()=>lastGallery?.focus());dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')showImage(current-1);if(e.key==='ArrowRight')showImage(current+1)});
-const form=document.querySelector('#request-form'),select=document.querySelector('#service'),result=document.querySelector('#request-result'),output=document.querySelector('#request-text'),status=document.querySelector('#copy-status');document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{select.value=link.dataset.service;requestCategory=link.matches('.price-book, .care-book')?selectedCategory:null;result.hidden=true;status.textContent=''}));select.addEventListener('change',()=>{requestCategory=null;result.hidden=true});form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);output.value=`Здравствуйте! Хочу записаться в Auto Care.\nУслуга: ${data.get('service')}${requestCategory===null?'':`\nКатегория по прайсу: ${requestCategory} (уточнить при записи)`}\nАвтомобиль: ${data.get('car').trim()}\nПожелания: ${data.get('message').trim()||'Не указаны'}`;result.hidden=false;status.textContent='';output.focus()});
+// Keep the quote, the visual picker and the request on the same price list.
+const form = document.querySelector('#request-form');
+const select = document.querySelector('#service');
+const result = document.querySelector('#request-result');
+const output = document.querySelector('#request-text');
+const status = document.querySelector('#copy-status');
+const vehicle = document.querySelector('#request-type');
+const quote = document.querySelector('#request-quote');
+const priceRows = new Map([...document.querySelectorAll('#prices .price-entry')].map(row =>
+  [row.querySelector('h4').textContent.trim(), row]));
+categoryButtons.forEach(button => vehicle.add(new Option(button.textContent, button.dataset.category)));
+vehicle.parentElement.hidden = false;
+function invalidateDraft() {
+  result.hidden = true;
+  status.textContent = '';
+}
+function syncQuote() {
+  vehicle.value = String(selectedCategory);
+  const row = priceRows.get(select.value);
+  const amount = row?.querySelector('[data-cat="' + selectedCategory + '"]');
+  quote.textContent = amount?.textContent || '';
+  quote.hidden = !amount;
+  invalidateDraft();
+}
+syncQuote();
+document.querySelectorAll('[data-service]').forEach(link => link.addEventListener('click', () => {
+  select.value = link.dataset.service;
+  syncQuote();
+}));
+vehicle.addEventListener('change', () => {
+  chooseCategory(Number(vehicle.value));
+
+});
+select.addEventListener('change',syncQuote);
+form.addEventListener('input',e => { if (e.target !== output) invalidateDraft(); });
+form.addEventListener('submit',e => {
+  e.preventDefault();
+  const car = form.elements.car;
+  car.setCustomValidity(car.value.trim() ? '' : 'Укажите марку и модель');
+  if (!form.reportValidity()) return;
+  const wish = form.elements.message.value.trim();
+  output.value = [
+    'Здравствуйте! Хочу записаться в Auto Care.',
+    'Услуга: ' + select.value,
+    'Автомобиль: ' + car.value.trim() + ' (' + vehicle.selectedOptions[0].text.toLowerCase() + ')',
+    quote.textContent && 'Ориентир по прайсу: ' + quote.textContent + '. Подтвердите стоимость, пожалуйста.',
+    wish && 'Пожелания: ' + wish,
+  ].filter(Boolean).join('\n');
+  result.hidden=false;
+  status.textContent='';
+  output.focus();
+});
+form.elements.car.addEventListener('input',e => e.target.setCustomValidity(''));
 document.querySelector('#copy-request').addEventListener('click',async()=>{try{if(!navigator.clipboard)throw Error('clipboard unavailable');await navigator.clipboard.writeText(output.value);status.textContent='Текст скопирован.'}catch{output.focus();output.select();try{status.textContent=document.execCommand('copy')?'Текст скопирован.':'Выделен текст. Скопируйте его вручную.'}catch{status.textContent='Выделен текст. Скопируйте его вручную.'}}});
 document.querySelectorAll('a[href="#top"]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();closeMenu();window.scrollTo({top:0,behavior:'instant'});document.querySelector('.header .brand').focus({preventScroll:true});if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch{}}}));
 
@@ -185,16 +237,17 @@ function initCareMap() {
   });
   categoryButtons.forEach(button => {
     const n = button.dataset.category;
-    picker.add(new Option('Категория ' + n, n));
+    picker.add(new Option(button.textContent, n));
     button.addEventListener('click', syncPrice);
   });
+  vehicle.addEventListener('change', syncPrice);
   picker.addEventListener('change', () => {
     chooseCategory(Number(picker.value));
     syncPrice();
   });
   show(active);
   services.querySelector('.section-head h2').textContent = 'Подобрать уход';
-  services.querySelector('.section-head p').textContent = 'Выберите зону на машине. Покажем, что входит в услугу и сколько она стоит.';
+  services.querySelector('.section-head p').textContent = 'Выберите зону на машине и тип автомобиля. Цены для примера.';
   services.querySelector('.service-grid').hidden = true;
   panel.hidden = false;
   services.classList.add('with-map');

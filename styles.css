@@ -15,10 +15,14 @@ header{padding:18px 0;border-bottom:1px solid var(--ink);font-size:clamp(16px,1.
 nav,.links{gap:clamp(25px,3.2vw,64px)}
 nav a,.links a{padding:12px 0}
 .contact{padding:13px 22px;background:var(--ink);color:#fff;border-radius:40px}
-h1{display:flex;justify-content:space-between;align-items:center;padding:.23em 0 .36em;font-size:min(10.65vw,223px);line-height:1;font-weight:600;letter-spacing:-.041em;white-space:nowrap;margin-left:-.035em;margin-right:.045em}
+h1{display:flex;justify-content:space-between;align-items:center;padding:.19em 0;font-size:min(10.65vw,223px);line-height:1;font-weight:600;letter-spacing:-.041em;white-space:nowrap;margin-left:-.035em;margin-right:.045em}
 h1 span:last-child{margin-right:-.04em}
 .orbit{color:var(--accent);width:.88em;height:.88em;flex:none;transform:translateY(.055em)}
 .orbit g{transform-origin:50% 50%}
+.offer{display:flex;align-items:center;justify-content:space-between;gap:8px 26px;margin-bottom:clamp(24px,3.2vw,72px);font-size:clamp(20px,1.9vw,38px);line-height:1.16;letter-spacing:-.03em}
+.offer p,footer p{text-wrap:pretty}
+.offer a{display:inline-flex;align-items:center;min-height:44px;font-size:clamp(16px,1.22vw,22px);font-weight:600;white-space:nowrap;letter-spacing:-.02em;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:.32em}
+#projects,#about,#editor{scroll-margin-top:24px}
 .toolbar{padding:0 0 16px;min-height:60px}
 h2{font-size:clamp(26px,2.4vw,48px);font-weight:500;line-height:1.04;letter-spacing:-.035em}
 sup{font-size:.46em;color:var(--accent);padding-left:.2em;vertical-align:top;line-height:1.35;font-weight:600}
@@ -66,6 +70,7 @@ h3{font-weight:500;letter-spacing:-.04em;font-size:clamp(32px,3.4vw,69px)}
 #about p+p{font-size:clamp(18px,1.45vw,26px);color:var(--muted);max-width:37em;margin-top:1.45em;text-wrap:pretty}
 footer{padding:clamp(88px,12vw,250px) 0 32px}
 footer h2{color:var(--accent);font-size:min(11vw,230px);font-weight:600;letter-spacing:-.042em;margin-left:-.035em}
+footer p{font-size:clamp(18px,1.6vw,32px);max-width:38em;margin-top:1.2em;line-height:1.3}
 .links{margin-top:3.5vw;padding-top:15px;border-top:1px solid;flex-wrap:wrap;font-size:clamp(17px,1.5vw,27px)}
 .up{margin-left:auto}
 @media(min-width:941px){
@@ -80,6 +85,7 @@ footer h2{color:var(--accent);font-size:min(11vw,230px);font-weight:600;letter-s
   [data-layout=index] .sample:nth-child(5){grid-row:5}
   [data-layout=index] .sample:nth-child(6){grid-row:6}
   [data-layout=index] .entry{width:100%;position:relative;justify-content:center;flex-flow:column;align-items:flex-start;padding:.6vw 0;gap:5px}
+  [data-layout=index] .entry span{text-align:left}
   [data-layout=index] h3{line-height:.98;font-size:clamp(31px,3vw,66px)}
   [data-layout=index] .active h3{color:var(--accent)}
   [data-layout=index] .frame{display:block;visibility:hidden;position:absolute;top:0;left:0;width:var(--preview);height:100%;pointer-events:none}
@@ -99,9 +105,11 @@ footer h2{color:var(--accent);font-size:min(11vw,230px);font-weight:600;letter-s
   header{padding:11px 0;font-size:15px}
   nav a:not(.contact){display:none}
   .contact{padding:12px 15px}
-  h1{display:grid;grid-template-columns:auto 1fr;font-size:19.9vw;letter-spacing:-.04em;line-height:1;padding:.28em 0 .42em}
+  h1{display:grid;grid-template-columns:auto 1fr;font-size:19.9vw;letter-spacing:-.04em;line-height:1;padding:.24em 0}
   h1 span:last-child{grid-column:1/-1}
   .orbit{width:.81em;height:.81em;justify-self:end}
+  .offer{align-items:flex-start;flex-direction:column;margin-bottom:14px;gap:2px}
+  .offer p{max-width:24em;text-wrap:balance}
   .toolbar{min-height:0;padding:0 0 8px}
   .modes{gap:0}
   .modes button{font-size:0;gap:0;width:44px;justify-content:center}
@@ -166,7 +174,8 @@ html:has(.studio[open]){overflow:hidden;scroll-behavior:auto}
 }
 .choose select option{font-size:18px;color:var(--ink)}
 .choose svg{position:absolute;width:14px;right:2px;pointer-events:none}
-.standalone{margin-left:auto;text-decoration:underline;text-underline-offset:.2em}
+.standalone{display:flex;align-items:center;min-height:44px;text-decoration:underline;text-underline-offset:.2em}
+.studio-pick{margin-left:auto;justify-content:center;min-width:44px}
 .dismiss{width:44px;height:44px;justify-content:center;margin-right:-10px}
 .stage{
   position:relative;min-width:0;min-height:0;isolation:isolate;
@@ -206,6 +215,12 @@ html:has(.studio[open]){overflow:hidden;scroll-behavior:auto}
   .studio-top h2{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
   .choose select{font-size:19px;padding-right:20px}
   .standalone{font-size:14px;white-space:nowrap}
+  .choose{min-width:0}
+  .choose select{max-width:100%}
+  .studio-top .studio-pick{min-width:44px;width:44px;gap:0}
+  .studio-top .studio-pick span{display:none}
+  .studio-top .studio-pick svg{width:24px}
+  .studio-top .dismiss{flex:none}
   .studio-bar{flex-wrap:wrap;padding-top:7px}
   .hint{width:100%;max-width:none;margin:0;text-align:left;font-size:14px;min-height:2.7em}
   .presets button{padding:0 12px;font-size:15px}
@@ -214,7 +229,9 @@ html:has(.studio[open]){overflow:hidden;scroll-behavior:auto}
 }
 @media(max-width:370px){
  .presets button{padding:0 8px;font-size:14px}
- .choose select{font-size:17px}
+ .choose select{font-size:16px;padding-right:15px}
+ .choose svg{width:11px}
+ .studio-top{gap:2px}
  .standalone{font-size:13px}
 }
 @media(max-height:500px){
@@ -234,16 +251,17 @@ html:has(.studio[open]){overflow:hidden;scroll-behavior:auto}
 @keyframes aperture{from{clip-path:inset(0 42%)}to{clip-path:inset(0)}}
 
 /* "В мой проект": actions sit beside the demo link, never on top of it. */
-.pick,.picks-toggle,.picks-bar,.picks-stack,.picks-send,.picks-list li{display:flex;align-items:center}
-.pick{
-  min-height:44px;min-width:8.1em;justify-content:flex-start;gap:.45em;white-space:nowrap;
+.pick,.studio-pick,.picks-toggle,.picks-bar,.picks-stack,.picks-send,.picks-list li{display:flex;align-items:center}
+.pick{min-width:8.1em;justify-content:flex-start}
+.pick,.studio-pick{
+  min-height:44px;gap:.45em;white-space:nowrap;
   font-size:clamp(15px,1.15vw,22px);font-weight:600;align-self:center;flex:none
 }
-.pick svg{width:1.32em;color:var(--accent)}
-.pick[aria-pressed=false] :is(path:last-child,span:last-child),
-.pick[aria-pressed=true] :is(path:first-of-type,span:first-of-type){display:none}
-.pick[aria-pressed=true] circle{fill:currentColor}
-.pick[aria-pressed=true] path{stroke:white}
+:is(.pick,.studio-pick) svg{width:1.32em;color:var(--accent)}
+:is(.pick,.studio-pick)[aria-pressed=false] :is(path:last-child,span:last-child),
+:is(.pick,.studio-pick)[aria-pressed=true] :is(path:first-of-type,span:first-of-type){display:none}
+:is(.pick,.studio-pick)[aria-pressed=true] circle{fill:currentColor}
+:is(.pick,.studio-pick)[aria-pressed=true] path{stroke:white}
 [data-layout=grid] .sample{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr}
 [data-layout=grid] .work{grid-column:1/-1}
 [data-layout=grid] .launch{justify-self:start}
@@ -307,13 +325,13 @@ html.has-picks{scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom))}
 }
 @media(max-width:360px){.picks-list img{width:46px}.picks-list li{gap:8px}}
 @media(hover:hover){
-  .pick:hover,.picks-list button:hover{color:var(--accent)}
+  :is(.pick,.studio-pick):hover,.picks-list button:hover{color:var(--accent)}
   .picks .picks-bar .picks-send:hover{background:#bd0024;color:#fff}
   .picks-copy:hover{text-decoration:underline}
 }
 @media(prefers-reduced-motion:no-preference){
-  .pick:active{transform:scale(.97)}
-  .pick[aria-pressed=true] svg{animation:mark .27s cubic-bezier(.15,.7,.25,1)}
+  :is(.pick,.studio-pick):active{transform:scale(.97)}
+  :is(.pick,.studio-pick)[aria-pressed=true] svg{animation:mark .27s cubic-bezier(.15,.7,.25,1)}
   .picks-toggle svg{transition:transform .23s ease}
   #picks-panel:not([hidden]){transform-origin:50% 100%;animation:unfold .24s cubic-bezier(.16,.76,.22,1)}
 }
@@ -356,6 +374,7 @@ html.has-picks{scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom))}
 .edit-shots button[aria-pressed=true]:not(:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
 .edit-shots button:focus-visible{outline-color:var(--ink)}
 .edit-panel label{margin:clamp(18px,1.6vw,36px) 0 2px;color:var(--muted)}
+#rate-hint{float:right;font-size:.88em}
 .edit-panel input{background:#fff;font:500 clamp(20px,1.8vw,36px)/1.2 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.03em;color:inherit;padding:5px 0;border:0;border-bottom:1px solid var(--ink);height:clamp(48px,3.8vw,73px);border-radius:0;-webkit-appearance:none;min-width:0;width:100%}
 .edit-rate,.edit-end{display:flex;align-items:center;justify-content:space-between}
 .edit-rate{gap:14px}

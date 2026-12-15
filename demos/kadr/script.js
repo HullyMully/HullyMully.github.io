@@ -49,52 +49,42 @@
     });
   }
   const sceneData = {
-    character:{src:'assets/animation-scene.webp',title:'Персонаж оживает',copy:'Знакомый образ начинает чувствовать, двигаться и рассказывать свою историю.',badge:'ЖИВОЙ ХАРАКТЕР'},
-    product:{src:'assets/ai-ad-scene.webp',title:'Товар становится главным героем',copy:'Предмет, движение, свет и идея складываются в запоминающийся рекламный кадр.',badge:'ПРЕДМЕТНАЯ СЦЕНА'},
-    learning:{src:'assets/learning-scene.webp',title:'Сложное становится наглядным',copy:'Показываем, как соединять инструменты и превращать задумку в последовательность действий.',badge:'ПОШАГОВЫЙ ПРОЦЕСС'}
+    character: {clip:'showcase',poster:'animation-scene',service:'animation',title:'Лисёнок в невесомости',cta:'Обсудить анимацию',copy:'Придумаем героя для бренда или оживим вашего персонажа. Начнём с раскадровки и пробы движения.'},
+    product: {clip:'product',poster:'ai-ad-scene',service:'ai',title:'Свет на гранях',cta:'Обсудить рекламу',copy:'Покажем продукт в движении. Подберём свет и ракурс, соберём короткий ролик для сайта или соцсетей.'},
+    learning: {clip:'learning',poster:'learning-scene',service:'learning',title:'Мастерская лисёнка',cta:'Обсудить обучение',copy:'На практике разберём, как из наброска получить изображение и собрать из него первый ролик.'},
   };
-  $$('.scene-player').forEach(player=>{
-    let sceneTimer;
-    const image=$('.scene-image',player);
-    const title=$('[data-scene-title]',player);
-    const copy=$('[data-scene-copy]',player);
-    const stamp=$('.scene-stamp',player);
-    const tabButtons=$$('.scene-tab',player);
-    const restart=()=>{
-      if (!image) return;
-      image.style.animation='none';
-      void image.offsetWidth;
-      image.style.animation='';
-    };
-    const selectScene=mode=>{
-      if(!sceneData[mode] || player.dataset.mode===mode) return;
-      clearTimeout(sceneTimer);
-      player.classList.add('switching');
-      sceneTimer=setTimeout(()=>{
-        const data=sceneData[mode];
-        image.srcset=`${data.src.replace('.webp','-640.webp')} 640w, ${data.src.replace('.webp','-960.webp')} 960w, ${data.src} 1536w`;
-        image.src=data.src;image.alt=`Иллюстрация: ${data.title}`;
-        title.textContent=data.title;copy.textContent=data.copy;stamp.textContent=data.badge;
-        player.dataset.mode=mode;
-        tabButtons.forEach(btn=>{
-          const active=btn.dataset.scene===mode;
-          btn.classList.toggle('active',active);
-          btn.setAttribute('aria-pressed',String(active));
-        });
-        restart();
-        player.classList.remove('switching');
-      },reduced?0:220);
-    };
-    tabButtons.forEach(btn=>btn.addEventListener('click',()=>selectScene(btn.dataset.scene)));
-    $('[data-action="restart"]',player)?.addEventListener('click',restart);
-    const toggle=$('[data-action="toggle"]',player);
-    toggle?.addEventListener('click',()=>{
-      const pause=player.dataset.paused!=='true';
-      player.dataset.paused=String(pause);
-      toggle.setAttribute('aria-label',pause?'Продолжить анимацию':'Приостановить анимацию');
-      toggle.setAttribute('title',pause?'Продолжить анимацию':'Приостановить анимацию');
-      toggle.innerHTML=pause?'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 5v14l11-7z"/></svg>':'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>';
-    });
+  $$('.scene-player').forEach(player => {
+    const frame = $('.vk-embed-frame', player);
+    const video = $('video', frame);
+    const launch = $('.vk-play-cover', frame);
+    const action = $('.scene-brief', player);
+    const tabs = $$('.scene-tab', player);
+    tabs.forEach(tab => tab.addEventListener('click', () => {
+      const mode = tab.dataset.scene;
+      if (mode === player.dataset.mode) return;
+      const data = sceneData[mode];
+      // Retire the previous resource synchronously, even on rapid tab changes.
+      player.dataset.mode = mode;
+      video.pause();
+      video.controls = false;
+      video.removeAttribute('src');
+      video.tabIndex = -1;
+      video.poster = 'assets/' + data.poster + '-960.webp';
+      video.dataset.videoSrc = 'assets/motion-' + data.clip + '.mp4';
+      video.setAttribute('aria-label', data.title);
+      video.load();
+      frame.classList.remove('is-loaded');
+      launch.setAttribute('aria-label','Смотреть видео: ' + data.title);
+      $('[data-scene-title]', player).textContent = data.title;
+      $('[data-scene-copy]', player).textContent = data.copy;
+      action.href = 'contact.html?service=' + data.service + '#brief-form';
+      action.textContent = data.cta;
+      tabs.forEach(btn => {
+        btn.classList.toggle('active', btn === tab);
+        btn.setAttribute('aria-pressed', String(btn === tab));
+      });
+      if (!reduced && video.animate) video.animate([{opacity:.55},{opacity:1}], {duration:220});
+    }));
   });
   const process = $('.process-scroll');
   const processRail = $('#process-rail');
@@ -146,12 +136,27 @@
     const button=$('.vk-play-cover',frame);
     const video=$('video[data-video-src]',frame);
     if(!button||!video)return;
-    button.addEventListener('click',()=>{
-      video.src=video.dataset.videoSrc;
+    video.controls = false;
+    video.tabIndex = -1;
+    button.addEventListener('click', () => {
+      video.src = video.dataset.videoSrc;
+      video.controls = true;
+      video.tabIndex = 0;
       frame.classList.add('is-loaded');
       video.focus({preventScroll:true});
-      video.play().catch(()=>{});
-    },{once:true});
+      // Native controls stay available if the browser blocks playback.
+      video.play().catch(() => {});
+    });
+    video.addEventListener('play', () => {
+      $$('video.scene-video').forEach(other => { if (other !== video) other.pause(); });
+    });
+    video.addEventListener('error', () => {
+      if (!video.hasAttribute('src')) return;
+      video.controls = false;
+      video.tabIndex = -1;
+      frame.classList.remove('is-loaded');
+      button.setAttribute('aria-label', 'Повторить загрузку: ' + video.getAttribute('aria-label'));
+    });
   });
   const form=$('#brief-form');
   const result=$('#brief-result');
@@ -160,18 +165,33 @@
   if(form){
     const svc=new URLSearchParams(location.search).get('service');
     const map={animation:'Анимация',ai:'Рекламный ролик с ИИ',learning:'Обучение ИИ'};
-    if(map[svc]){
+    if(Object.hasOwn(map, svc)){
       const input=$(`input[name="service"][value="${map[svc]}"]`,form);
       if(input)input.checked=true;
     }
+    const prompts = {
+      [map.animation]: 'Кого оживить и где будет жить персонаж? Например, лисёнок для заставки на сайте.',
+      [map.ai]: 'Что рекламируем и где покажем ролик? Например, новую коллекцию обуви в соцсетях.',
+      [map.learning]: 'Что уже пробовали и чему хотите научиться?'
+    };
+    function updateBrief() {
+      result.hidden = true;
+      output.value = '';
+      copyButton.textContent = 'Скопировать текст';
+      form.elements.message.placeholder = prompts[form.elements.service.value];
+    }
+    updateBrief();
+    form.addEventListener('input', updateBrief);
+    form.addEventListener('change', updateBrief);
     form.addEventListener('submit',e=>{
       e.preventDefault();
       const data=new FormData(form);
       const service=String(data.get('service')||'Анимация');
       const audience=String(data.get('audience')||'Личный проект');
       const message=String(data.get('message')||'').trim();
-      output.value=`Здравствуйте! Хочу обсудить проект со студией.\n\nИнтересует: ${service}.\nТип проекта: ${audience}.\n${message?`\nМоя идея: ${message}.\n`:''}\nПодскажите, пожалуйста, как можно обсудить детали.`;
+      output.value=`Здравствуйте! Хочу обсудить проект со студией.\n\nИнтересует: ${service}.\nТип проекта: ${audience}.\n${message?`\nМоя идея: ${message}\n`:''}\nПодскажите, пожалуйста, как можно обсудить детали.`;
       result.hidden=false;
+      output.focus({preventScroll:true});
       result.scrollIntoView({behavior:reduced?'auto':'smooth',block:'nearest'});
     });
     copyButton?.addEventListener('click',async()=>{

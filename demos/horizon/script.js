@@ -111,7 +111,8 @@
           select.value = tile.dataset.destination || '';
           select.dispatchEvent(new Event('change', { bubbles: true }));
         }
-        $('#requestForm')?.scrollIntoView({ behavior:reduceMotion?'instant':'smooth',block:'start' });
+        $('#requestForm').focus({preventScroll:true});
+        $('#requestForm').scrollIntoView({ behavior:reduceMotion?'instant':'smooth',block:'start' });
       });
     });
     updateProgress();
@@ -144,9 +145,26 @@
   const result = $('#formResult');
   const resultText = $('#resultText');
   const copyStatus = $('#copyStatus');
-  form?.addEventListener('input', () => { result.hidden = true; });
+  const departure = form.elements.departure;
+  const format = form.elements.format;
+  const hotelOnly = () => format.value === 'Только отель';
+  const syncFormat = () => {
+    departure.closest('label').hidden = hotelOnly();
+    result.hidden = true;
+  };
+  syncFormat();
+  format.addEventListener('change', syncFormat);
+  $$('[data-format]').forEach(link => link.addEventListener('click', () => {
+    format.value = link.dataset.format;
+    syncFormat();
+  }));
+  form.addEventListener('input', () => {
+    result.hidden = true;
+    form.elements.dates.setCustomValidity('');
+  });
   form?.addEventListener('submit', e => {
     e.preventDefault();
+    if (!form.elements.dates.value.trim()) form.elements.dates.setCustomValidity('Укажите месяц или даты поездки.');
     if (!form.reportValidity()) return;
     const data = new FormData(form);
     const field = k => String(data.get(k)||'').trim();
@@ -158,8 +176,8 @@
       `Формат: ${field('format')}`,
       `Даты: ${field('dates')}`,
       `Путешественников: ${field('travelers')}`,
-      `Город вылета: ${field('departure') || 'Уточним при общении'}`,
-      `Бюджет: ${field('budget') || 'Уточним при общении'}`,
+      ...(hotelOnly() ? [] : [`Город вылета: ${field('departure') || 'Уточним при общении'}`]),
+      `Бюджет на всех: ${field('budget') || 'Уточним при общении'}`,
       ...($('.day-wish').hidden ? [] : [$('.day-wish span').textContent]),
       `Пожелания: ${field('notes') || 'Расскажу при общении'}`,
       '',
@@ -167,6 +185,7 @@
     ].join('\n');
     resultText.value = message;
     result.hidden = false;
+    resultText.focus({preventScroll:true});
     copyStatus.textContent = 'Сообщение готово. Скопируйте его и отправьте команде.';
     result.scrollIntoView({ behavior:reduceMotion?'instant':'smooth',block:'nearest' });
   });
@@ -270,25 +289,37 @@
     wish.querySelector('span').textContent = '';
     result.hidden = true;
   }
-  form.elements.destination.addEventListener('change',clearWish);
-  form.elements.resort.addEventListener('input',clearWish);
-  document.getElementById('routeApply').addEventListener('click', () => {
-    if (wish.dataset.country !== landing.value) clearWish();
+  form.elements.destination.addEventListener('change', () => {
+    form.elements.resort.value = '';
+    clearWish();
   });
+  form.elements.resort.addEventListener('input',clearWish);
+  const originCity = document.getElementById('port');
+  let chosenOrigin = false;
+  originCity.addEventListener('change', () => { chosenOrigin = true; });
+  form.elements.departure.addEventListener('input', () => { chosenOrigin = false; });
+  document.querySelector('.day-link').addEventListener('click', () => { chosenOrigin = true; });
+
+  function useTrip(fromAtlas) {
+    if (wish.dataset.country !== landing.value) clearWish();
+    form.elements.destination.value = landing.value;
+    form.elements.resort.value = deck[landing.selectedIndex].name;
+    // Looking only at the postcards is not consent to use the default city.
+    if (fromAtlas || chosenOrigin) form.elements.departure.value = originCity.value;
+    result.hidden = true;
+  }
+  document.getElementById('routeApply').addEventListener('click', () => useTrip(true));
   wish.querySelector('button').addEventListener('click', () => {
     clearWish();
     form.elements.notes.focus({preventScroll:true});
   });
   document.getElementById('dayApply').addEventListener('click', () => {
     const trip = deck[landing.selectedIndex];
-    form.elements.destination.value = landing.value;
-    document.getElementById('resortField').hidden = false;
-    form.elements.resort.value = trip.name;
+    useTrip(false);
     wish.querySelector('span').textContent = 'Хочу включить в поездку: ' + trip.plan.join('; ') + '.';
     wish.dataset.country = landing.value;
     wish.hidden = false;
     result.hidden = true;
-    form.elements.dates.focus({preventScroll:true});
   });
   show();
   section.hidden = false;

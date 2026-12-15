@@ -425,6 +425,10 @@ if (dayDial) {
       photo.setAttribute('aria-hidden', String(next !== i));
     });
     label.textContent = inputs[next].value;
+    const visit = ['window','counter','hall','terrace'][next];
+    const request = seat.querySelector('.seat-request');
+    request.href = 'contacts.html?visit=' + visit + '#demo-contacts';
+    request.textContent = next === 1 ? 'Запросить место в баре' : 'Запросить столик';
     [destination.href,destination.textContent] = links[next];
     if (!reduced.matches && label.animate) {
       label.getAnimations().forEach(animation => animation.cancel());
@@ -434,4 +438,66 @@ if (dayDial) {
   seat.hidden = false;
   showTable();
   seat.addEventListener('change', showTable);
+})();
+
+// Draft a visit request locally. It is not a reservation or live availability.
+(() => {
+  const form = document.querySelector('.visit');
+  if (!form) return;
+  const $ = id => form.querySelector('#' + id);
+  const kind = $('visit-kind');
+  const arrival = $('arrival');
+  const nights = $('nights');
+  const hour = $('hour');
+  const guests = $('guests');
+  const text = $('visit-text');
+  const status = form.querySelector('[role=status]');
+  const hint = status.textContent;
+  const visit = new URLSearchParams(location.search).get('visit');
+  if ([...kind.options].some(o => o.value === visit)) kind.value = visit;
+  const now = new Date();
+  const localDate = date => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+  arrival.min = localDate(now);
+  now.setDate(now.getDate()+1);
+  arrival.value = localDate(now);
+  const options = {
+    window:'столик у окна',counter:'места за барной стойкой',hall:'столик в зале',
+    terrace:'столик на террасе',event:'зал для банкета',room:'номер в гостинице'
+  };
+  function render() {
+    const stay = kind.value === 'room';
+    $('nights-field').hidden = nights.disabled = !stay;
+    $('hour-field').hidden = hour.disabled = stay;
+    $('date-label').textContent = stay ? 'Дата заезда' : 'Дата';
+    status.textContent = hint;
+    hour.setCustomValidity(!stay && new Date(arrival.value + 'T' + hour.value) <= new Date() ? 'Выберите время в будущем.' : '');
+    if ([arrival,hour,nights,guests].some(field => !field.validity.valid && !field.disabled)) {
+      text.textContent = 'Уточните дату и параметры визита.';
+      return;
+    }
+    const date = new Date(arrival.value + 'T12:00').toLocaleDateString('ru-RU',{day:'numeric', month:'long',year:'numeric'});
+    const when = stay ? 'Заезд: ' + date + ' Ночей: ' + nights.value : 'На ' + date + ' в ' + hour.value;
+    text.textContent = 'Здравствуйте! Можно забронировать ' + options[kind.value] + '? ' + when + '. Гостей: ' + guests.value + '.';
+  }
+  form.addEventListener('input',render);
+  form.addEventListener('change',render);
+  form.addEventListener('submit',async e => {
+    e.preventDefault();
+    render();
+    if (!form.reportValidity()) return;
+    try {
+      await navigator.clipboard.writeText(text.textContent);
+      status.textContent = 'Скопировано. Бронь не оформлена.';
+    } catch {
+      text.focus();
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = 'Скопируйте выделенный запрос вручную.';
+    }
+  });
+  form.hidden = false;
+  render();
 })();

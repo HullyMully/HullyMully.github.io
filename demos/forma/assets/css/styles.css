@@ -744,3 +744,36 @@ body{
   .palette-caption {font-size:clamp(21px,5.5vw,26px);min-height:4.56em}
 }
 @media (prefers-reduced-motion:reduce) {.palette-specimen::before,.palette-specimen::after {transition:none}}
+
+@media (min-width:1121px) { .nav .nav-discuss { display:none; } }
+.service-add { display:inline-flex; align-items:center; min-height:44px; margin:4px 0 17px; color:var(--accent); text-decoration:underline; text-underline-offset:5px; font-size:15px; }
+.service:not(.is-open) .service-add { visibility:hidden; }
+.service.is-open .service-body { max-height:450px; }
+#contacts .contact-details > p:first-child { font-size:clamp(16px,1.3vw,20px); margin:0 0 22px; max-width:37ch; letter-spacing:-.015em; }
+.brief-board { display:grid; gap:0; max-width:440px; border-top:1px solid var(--line); }
+.brief-board > div { display:flex; align-items:center; border-bottom:1px solid var(--line); }
+.brief-board a { display:flex; align-items:center; flex:1; padding-block:10px; gap:18px; font-size:clamp(16px,1.4vw,20px); letter-spacing:-.02em; }
+.brief-board a:hover, .brief-board .selected a { color:var(--accent); }
+.brief-board img { display:block; object-fit:cover; width:clamp(74px,7vw,106px); height:58px; opacity:.72; }
+.brief-board .selected img, .brief-board a:hover img { opacity:1; }
+.brief-board img[data-mode="1"] { filter:sepia(.44) saturate(1.7) brightness(.86); }
+.brief-board img[data-mode="2"] { filter:brightness(.58) saturate(1.65); }
+.brief-board button { flex:none; width:44px; min-height:44px; border:0; font-size:24px; background:none; color:var(--fog); }
+.brief-board button:hover { color:var(--accent); }
+#brief-form { gap:20px; min-width:0; grid-template-columns:minmax(0,1fr); }
+#brief-form select, #brief-form textarea { width:100%; min-width:0; background:transparent; color:var(--paper); border:0; border-bottom:1px solid var(--line); font:400 clamp(16px,1.3vw,20px)/1.45 var(--display); padding:14px 0; min-height:48px; letter-spacing:-.01em; }
+#brief-form select { color-scheme:dark; text-overflow:ellipsis; }
+#brief-form textarea::placeholder { color:#b6aaa4; }
+#brief-form textarea { min-height:120px; }
+#brief-form .form-state:empty { display:none; }
+#brief-form .form-output { overflow-wrap:anywhere; user-select:text; }
+#brief-form .form-explain, #brief-form .form-state { color:#d5c9c4; font-size:14px; }
+@media (max-width:700px) {
+  #contacts { padding-block:36px; }
+  #contacts h2 { margin-bottom:14px; }
+  #contacts .contact-details > p:first-child { margin-bottom:15px; }
+  .brief-board img { height:46px; }
+  #brief-form { gap:14px; }
+  #brief-form select, #brief-form textarea { padding-block:10px; }
+  #brief-form .form-submit { min-height:52px; margin-top:0; }
+}

@@ -652,3 +652,61 @@ queueRender();
     new IntersectionObserver(([entry]) => net.classList.toggle('is-visible', entry.isIntersecting)).observe(net);
   } else net.classList.add('is-visible');
 })();
+
+// Draft only: no visitor data is sent or persisted.
+(() => {
+  const request = document.querySelector('#request');
+  const job = request.querySelector('#job');
+  const pipe = request.querySelector('#pipe');
+  const length = request.querySelector('#length-m');
+  const note = request.querySelector('#conditions');
+  const draft = request.querySelector('#request-text');
+  const status = request.querySelector('[role="status"]');
+  const hint = status.textContent;
+  const pick = document.querySelector('.method-link');
+  const tip = document.querySelector('#job-hint');
+  const tips = {
+    drill: 'Для бурения укажите ширину дороги и где можно разместить установку.',
+    burst: 'Для замены важны диаметр и материал старой трубы.',
+    bypass: 'Для обвода укажите расход воды или стоков и срок ремонта.',
+    open: 'Уточните глубину прокладки и тип покрытия над трассой.',
+    excavation: 'Укажите размеры котлована и уровень грунтовых вод, если он известен.'
+  };
+  function preview() {
+    tip.textContent = tips[job.value] || '';
+    tip.hidden = !tip.textContent;
+    const metres = length.validity.valid && length.value ? ' Длина трассы: ' + length.valueAsNumber.toLocaleString('ru-RU') + ' м.' : '';
+    const conditions = note.value.trim() ? ' Условия: ' + note.value.trim() : '';
+    draft.textContent = 'Здравствуйте! Прошу рассчитать работы. ' + pipe.value + '. Задача: ' +
+      job.selectedOptions[0].textContent.toLowerCase() + '.' + metres + conditions;
+    status.textContent = hint;
+  }
+  function syncChoice() {
+    job.value = activeMethod;
+    preview();
+  }
+  if (explorer.classList.contains('is-ready')) {
+    pick.hidden = false;
+    pick.addEventListener('click', syncChoice);
+    controls.addEventListener('change', syncChoice);
+  }
+  request.addEventListener('input', preview);
+  request.addEventListener('submit', async event => {
+    event.preventDefault();
+    preview();
+    try {
+      await navigator.clipboard.writeText(draft.textContent);
+      status.textContent = 'Текст скопирован. Его можно вставить в письмо.';
+    } catch {
+      draft.focus();
+      const range = document.createRange();
+      range.selectNodeContents(draft);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = 'Скопируйте выделенный текст вручную.';
+    }
+  });
+  request.hidden = false;
+  preview();
+})();

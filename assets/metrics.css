@@ -1,0 +1,64 @@
+/* Counts belong to the portfolio, not to the demo UI or personal shortlist. */
+.portfolio-views,.public-counts,.public-counts>span,.public-counts button{
+  display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  font-size:clamp(14px,1vw,18px);font-weight:500;line-height:1;
+  color:var(--muted);letter-spacing:0;font-variant-numeric:tabular-nums
+}
+.portfolio-views{margin-left:10px}
+.portfolio-views svg,.public-counts svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.public-counts{align-self:center;gap:clamp(10px,1vw,16px)}
+.public-counts button{min-width:44px;min-height:44px;color:var(--ink);justify-content:center}
+.public-counts button svg,.public-counts button[aria-pressed=true]{color:var(--accent)}
+.public-counts button[aria-pressed=true] svg{fill:currentColor}
+.public-counts button[aria-busy]{cursor:progress}
+@media(hover:hover){.public-counts button:hover{color:var(--accent)}}
+@media(prefers-reduced-motion:no-preference){
+  .public-counts button:active svg{transform:scale(.88)}
+  .public-counts button[aria-pressed=true] svg{animation:like-pop .32s cubic-bezier(.16,.76,.22,1)}
+  @keyframes like-pop{0%{transform:scale(.8)}55%{transform:scale(1.2)}}
+}
+.counter-notice:not(:empty){
+  position:fixed;inset:auto 0 calc(100px + env(safe-area-inset-bottom));width:fit-content;
+  max-width:90%;margin:auto;background:var(--ink);color:#fff;padding:12px 20px;border-radius:20px;
+  font-size:15px;text-align:center;z-index:20;pointer-events:none
+}
+@media(max-width:820px){
+  .role:has(.portfolio-views){display:grid;grid-template-columns:auto 1fr;row-gap:4px}
+  .portfolio-views{grid-column:2;margin:0;font-size:13px}
+}
+[data-layout=index] .with-counts{
+  display:grid;grid-template-columns:minmax(0,1fr) auto auto;
+  grid-template-areas:'project numbers numbers' 'project preview save';align-items:center
+}
+[data-layout=index] .with-counts .work{grid-area:project;align-self:stretch}
+[data-layout=index] .with-counts .public-counts{grid-area:numbers;justify-self:end}
+[data-layout=index] .with-counts .launch{grid-area:preview;margin:0;justify-self:start}
+[data-layout=index] .with-counts .pick{grid-area:save;justify-self:end;min-width:0}
+[data-layout=index] .with-counts .entry span{text-align:left}
+@media(max-width:540px){
+  [data-layout=index] .with-counts{grid-template-columns:1fr auto;grid-template-areas:'project numbers' 'preview save'}
+  [data-layout=index] .with-counts .entry{flex-flow:column;align-items:start;padding:14px 0 5px}
+  [data-layout=index] .with-counts .entry span{max-width:none}
+  [data-layout=index] .with-counts :is(.launch,.pick){margin:0 0 6px}
+}
+[data-layout=grid] .with-counts{
+  grid-template-columns:1fr auto 1fr;
+  grid-template-areas:'project project project' 'preview numbers save'
+}
+[data-layout=grid] .with-counts .work{grid-area:project}
+[data-layout=grid] .with-counts .public-counts{grid-area:numbers;margin-top:5px}
+[data-layout=grid] .with-counts .launch{grid-area:preview}
+[data-layout=grid] .with-counts .pick{grid-area:save;min-width:0}
+@media(max-width:490px),(min-width:941px) and (max-width:1120px){
+  [data-layout=grid] .with-counts{
+    grid-template-columns:1fr auto;grid-template-areas:'project project' 'preview save'
+  }
+  [data-layout=grid] .with-counts .entry{
+    padding:14px 0;gap:5px;flex-direction:column;align-items:start;padding-right:48%
+  }
+  [data-layout=grid] .with-counts .entry span{text-align:left;max-width:none}
+  /* The 3:2 cover occupies exactly two thirds of the card width. */
+  [data-layout=grid] .with-counts .public-counts{
+    grid-area:project;align-self:start;justify-self:end;position:relative;margin-top:calc(66.6667% + 15px)
+  }
+}

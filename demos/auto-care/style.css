@@ -446,3 +446,35 @@ body{background:radial-gradient(ellipse at 0 10%,#e1ebd9,transparent 38%),radial
   #details .section-head h2 {font-size:clamp(27px,8.4vw,34px)}
   .optic-controls {gap:0;padding:1px}
 }
+
+/* Make the type of service and the basis of the estimate explicit. */
+.header .brand-kind { margin-left:14px; padding-left:14px; border-left:1px solid #fff6db66; font-size:14px; line-height:1.25; color:var(--cream); }
+@media (min-width:761px) and (max-width:1010px), (max-width:420px) {
+  .header .brand-kind { margin-left:9px; padding-left:9px; max-width:9em; font-size:12px; }
+}
+@media (max-width:365px) { .header .brand img { width:88px; } .header-inner { gap:8px; } }
+#prices .category-buttons { display:flex; flex-wrap:wrap; gap:6px; max-width:100%; min-width:0; }
+#prices .category-buttons button { flex:auto; padding-inline:15px; }
+.care-copy .care-category { max-width:min(160px,54vw); padding-inline:8px; }
+#contact .contact-intro { background:linear-gradient(140deg,#335a4c,#0d2d26 85%); }
+.contact-intro a.contact-line { color:var(--cream); text-decoration:underline; text-underline-offset:5px; }
+.quote-line:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px 12px; align-items:center; }
+.quote-line label { grid-column:1/-1; }
+#request-type { width:100%; margin:0; }
+#request-quote { font-size:clamp(20px,1.8vw,26px); font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums; }
+#request-form { min-width:0; grid-template-columns:minmax(0,1fr); }
+#request-form select { min-width:0; }
+@media (max-width:760px) {
+  #contact .contact-intro { display:none; }
+  #contact { padding-block:28px; }
+  #contact .section-head { margin-bottom:18px; gap:10px; }
+  #contact .section-head p { font-size:14px; }
+  #request-form { padding:18px; gap:8px; }
+  #prices .category-buttons button { padding-inline:9px; font-size:13px; }
+}
+@media (max-width:365px) {
+  #request-type { padding-inline:7px; }
+  #request-quote { font-size:17px; }
+  .care-copy .care-category { font-size:14px; padding-inline:4px; }
+  .care-amount { font-size:18px; }
+}

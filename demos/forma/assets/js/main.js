@@ -126,11 +126,57 @@
     hoverEnabled.addEventListener('change',hide);
   }
 
-  document.querySelectorAll('.service-trigger').forEach(btn=>btn.addEventListener('click',()=>{
-    const item=btn.closest('.service');const isOpen=item.classList.contains('is-open');
-    document.querySelectorAll('.service').forEach(el=>{el.classList.remove('is-open');el.querySelector('.service-trigger').setAttribute('aria-expanded','false')});
-    if(!isOpen){item.classList.add('is-open');btn.setAttribute('aria-expanded','true');}
-  }));
+  const form = document.querySelector('#brief-form');
+  const status = form.querySelector('.form-state');
+  const output = form.querySelector('.form-output');
+  const samples = new Map();
+  function clearDraft() {
+    output.hidden = true;
+    status.textContent = '';
+  }
+  form.addEventListener('input', clearDraft);
+  document.querySelectorAll('.service').forEach(item => {
+    const button = item.querySelector('.service-trigger');
+    const body = item.querySelector('.service-body');
+    body.inert = !item.classList.contains('is-open');
+    button.addEventListener('click', () => {
+      const open = !item.classList.contains('is-open');
+      document.querySelectorAll('.service').forEach(el => {
+        const expanded = open && item === el;
+        el.classList.toggle('is-open', expanded);
+        el.querySelector('.service-trigger').setAttribute('aria-expanded', String(expanded));
+        el.querySelector('.service-body').inert = !expanded;
+      });
+    });
+    item.querySelector('.service-add').addEventListener('click', () => {
+      clearDraft();
+      form.elements.service.value = button.querySelector('span').textContent.trim();
+    });
+  });
+  // Store each reference separately. Changing a swatch must never overwrite
+  // a visitor’s own words or re-add a reference they explicitly removed.
+  document.querySelectorAll('[data-sample]').forEach(row => {
+    const key = row.dataset.sample;
+    const label = row.querySelector('span');
+    const image = row.querySelector('img');
+    const remove = row.querySelector('button');
+    const initial = {title:label.textContent, src:image.getAttribute('src')};
+    function render(sample) {
+      clearDraft();
+      if (sample) samples.set(key, sample.line);
+      else samples.delete(key);
+      label.textContent = (sample || initial).title;
+      image.src = (sample || initial).src;
+      image.dataset.mode = sample?.mode || '';
+      remove.hidden = !sample;
+      row.classList.toggle('selected', !!sample);
+    }
+    remove.addEventListener('click', () => {
+      render(null);
+      row.querySelector('a').focus({preventScroll:true});
+    });
+    form.addEventListener('brief:' + key, event => render(event.detail));
+  });
 
   // One accessible viewer for every photo. Whole images are buttons on touch.
   const dialog=document.querySelector('#work-dialog');
@@ -201,33 +247,42 @@
       range.value = button.dataset.light;
       setLight(event.detail === 0);
     }));
-    let previous = '';
     brief.addEventListener('click', () => {
-      const description = document.querySelector('#brief-form textarea');
-      const line = 'Хочу обсудить ' + notes[current][1] + ', как в примере с гостиной.';
-      const lines = description.value.split('\n').filter(s => !previous || s !== previous);
-      if (!lines.includes(line)) {
-        const original = lines.join('\n');
-        description.value = original + (original && !original.endsWith('\n') ? '\n' : '') + line;
-      }
-      previous = line;
-      document.querySelector('#brief-form .form-output').hidden = true;
-      document.querySelector('#brief-form .form-state').textContent = 'Сценарий света добавлен в описание задачи.';
+      form.dispatchEvent(new CustomEvent('brief:light', { detail:{
+        title:'Свет: ' + choices[current].textContent.toLowerCase(),
+        src:'assets/img/portfolio-walnut-lounge-640.webp',
+        mode: String(current),
+        line:'Свет: ' + notes[current][1] + '.'
+      }}));
     });
     lighting.querySelector('.lighting-console').hidden = false;
     brief.hidden = false;
     setLight(true);
   }
-  const form=document.querySelector('#brief-form');
-  form?.addEventListener('submit',async e=>{
+  form.addEventListener('submit',async e => {
     e.preventDefault();
-    const data=new FormData(form);const name=String(data.get('name')||'').trim();const contact=String(data.get('contact')||'').trim();
-    const status=form.querySelector('.form-state');const output=form.querySelector('.form-output');
-    if(!name||!contact){status.textContent='Укажите имя и контакт для связи.';return;}
-    const message=['Здравствуйте! Хочу обсудить архитектурный проект.','Имя: '+name,'Контакт: '+contact,'Задача: '+(String(data.get('message')||'').trim()||'Расскажу при общении')].join('\n');
-    output.hidden=false;output.textContent=message;
-    try{await navigator.clipboard.writeText(message);status.textContent='Текст обращения скопирован. После добавления контактов бюро его можно отправить удобным способом.'}
-    catch{status.textContent='Текст обращения подготовлен ниже. Скопируйте его вручную.'}
+    const service = form.elements.service.value;
+    const text = form.elements.message.value.trim();
+    if (!text && !samples.size && !service) {
+      status.textContent = 'Опишите задачу или выберите услугу.';
+      form.elements.message.focus();
+      return;
+    }
+    const message = [
+      'Здравствуйте! Хочу обсудить проект с FORMA STUDIO.',
+      service && 'Услуга: ' + service + '.', text, ...samples.values()
+    ].filter(Boolean).join('\n');
+    output.hidden = false;
+    output.textContent = message;
+    try {
+      await navigator.clipboard.writeText(message);
+      if (!output.hidden) status.textContent = 'Бриф скопирован.';
+    } catch {
+      if (!output.hidden) {
+        status.textContent = 'Выделите текст ниже и скопируйте вручную.';
+        output.focus();
+      }
+    }
   });
 })();
 
@@ -293,19 +348,11 @@
       select(neighbor);
     });
   });
-  let added = '';
-  panel.querySelector('.palette-add').addEventListener('click',() => {
-    const form = document.querySelector('#brief-form');
-    const message = form.elements.message;
-    const line = 'Мне нравится сочетание «'+ options[active].textContent.trim() +'».';
-    const lines = message.value.split('\n').filter(item => !added || item !== added);
-    if (!lines.includes(line)) {
-      const text = lines.join('\n');
-      message.value = text + (text && !text.endsWith('\n') ? '\n' : '') + line;
-      added = line;
-    }
-    form.querySelector('.form-output').hidden = true;
-    form.querySelector('.form-state').textContent = 'Добавлено: '+options[active].textContent.trim()+'.';
+  panel.querySelector('.palette-add').addEventListener('click', () => {
+    const title = options[active].textContent.trim();
+    document.querySelector('#brief-form').dispatchEvent(new CustomEvent('brief:palette', { detail:{
+      title, src:rooms[active].getAttribute('src'), line:'Материалы: ' + title.toLowerCase() + '.'
+    }}));
   });
   caption.textContent = options[0].dataset.caption;
   display(0,sequence);

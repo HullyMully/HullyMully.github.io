@@ -9,7 +9,6 @@
   const atlas = get('route');
   const from = get('port');
   const to = get('landing');
-  const form = get('requestForm');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const pi = Math.PI;
   const rad = pi / 180;
@@ -215,17 +214,4 @@
   for (const select of [from, to]) {
     select.addEventListener('change', () => { entered = true; choose(true); });
   }
-  get('destinationSelect').addEventListener('change', () => {
-    get('resortField').hidden = true;
-    form.elements.resort.value = '';
-    get('formResult').hidden = true;
-  });
-  get('routeApply').addEventListener('click', () => {
-    get('destinationSelect').value = to.value;
-    form.elements.departure.value = from.value;
-    get('resortField').hidden = false;
-    form.elements.resort.value = end.name;
-    get('formResult').hidden = true;
-    form.elements.dates.focus({preventScroll:true});
-  });
 })();

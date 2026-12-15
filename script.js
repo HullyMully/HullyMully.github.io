@@ -3,7 +3,7 @@
   const controls = document.querySelector('.modes');
   const buttons = [...controls.querySelectorAll('button')];
   const cards = [...works.querySelectorAll('.work')];
-  const wide = matchMedia('(min-width:941px) and (hover:hover) and (pointer:fine)');
+  const wide = matchMedia('(min-width:1120px) and (hover:hover) and (pointer:fine)');
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   let selected = cards[0];
   let manual = false;
@@ -153,8 +153,10 @@
     const name = sample.querySelector('h3').textContent;
     scene = sample.dataset.scene;
     picker.value = index;
+    studio.dataset.preview = scene;
+    studio.dispatchEvent(new Event('projectchange'));
     get('.standalone').href = link.href;
-    get('.hint').textContent = sample.querySelector('.detail p').textContent;
+    get('.hint').textContent = sample.querySelector('.detail p').dataset.hint;
     poster.src = sample.querySelector('img').src;
     status.textContent = '';
     const iframe = document.createElement('iframe');
@@ -270,6 +272,13 @@
   const panel = dock.querySelector('#picks-panel');
   const list = dock.querySelector('.picks-list');
   const send = dock.querySelector('.picks-send');
+  const contacts = document.querySelectorAll('[data-discuss]');
+  const telegram = contacts[0].href;
+  const email = document.querySelector('footer a[href^="mailto:"]');
+  const mailto = email.href;
+  const studio = document.querySelector('.studio');
+  const studioPick = studio.querySelector('.studio-pick');
+  const pickSymbol = '<svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="9.5"/><path d="M6 11h10M11 6v10"/><path d="m6 11 3.5 3.5 6.5-7"/></svg><span>В мой проект</span><span>Выбрано</span>';
   const copy = dock.querySelector('.picks-copy');
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   const key = 'portfolio:picks:v1';
@@ -287,7 +296,17 @@
     img.src = item.src;
     return img;
   }
+  function updateStudioPick() {
+    const id = studio.dataset.preview;
+    const item = items.get(id);
+    if (!item) return;
+    studioPick.hidden = false;
+    studioPick.setAttribute('aria-label', item.button.getAttribute('aria-label'));
+    studioPick.setAttribute('aria-pressed', String(chosen.has(id)));
+    studioPick.title = (chosen.has(id) ? 'Убрать из проекта: ' : 'В мой проект: ') + item.name;
+  }
   function render() {
+    updateStudioPick();
     const show = chosen.size > 0;
     dock.hidden = !show;
     document.documentElement.classList.toggle('has-picks', show);
@@ -305,7 +324,10 @@
     }));
     const lines = selected.map(item => '• ' + item.name + ': ' + item.effect);
     draft = 'Давид, привет! Хочу обсудить сайт. Вот что мне понравилось в твоих работах:\n\n' + lines.join('\n');
-    send.href = 'https://t.me/mullycyrus?text=' + encodeURIComponent(draft);
+    const message = encodeURIComponent(draft);
+    send.href = show ? telegram + '?text=' + message : telegram;
+    contacts.forEach(link => { link.href = send.href; });
+    email.href = show ? mailto + '?body=' + message : mailto;
     copy.textContent = 'Скопировать текст';
   }
   function change(id, fromList = false) {
@@ -338,7 +360,7 @@
     button.type = 'button';
     button.className = 'pick';
     button.setAttribute('aria-label', 'В мой проект: ' + name + ', ' + effect);
-    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="9.5"/><path d="M6 11h10M11 6v10"/><path d="m6 11 3.5 3.5 6.5-7"/></svg><span>В мой проект</span><span>Выбрано</span>';
+    button.innerHTML = pickSymbol;
     button.addEventListener('click', () => change(id));
     sample.append(button);
     const row = document.createElement('li');
@@ -354,6 +376,9 @@
     row.append(text, remove);
     items.set(id, {name, effect, button, row, src});
   });
+  studioPick.innerHTML = pickSymbol;
+  studio.addEventListener('projectchange', updateStudioPick);
+  studioPick.addEventListener('click', () => change(studio.dataset.preview));
   try {
     const saved = JSON.parse(localStorage.getItem(key));
     if (Array.isArray(saved)) saved.forEach(id => { if (items.has(id)) chosen.add(id); });
@@ -480,7 +505,8 @@
   title.addEventListener('input', update);
   rate.addEventListener('input', () => {
     const value = rate.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
-    if (value !== rate.value) rate.value = value.slice(0,6);
+    const bounded = value.length > 6 ? '999999' : value;
+    if (bounded !== rate.value) rate.value = bounded;
     update();
   });
   shots.forEach((button,i) => button.addEventListener('click', () => select(i)));
@@ -490,5 +516,6 @@
     select(0);
   });
   panel.hidden = false;
+  document.querySelector('.offer a').hidden = false;
   select(0);
 })();

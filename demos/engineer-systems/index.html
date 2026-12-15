@@ -16,6 +16,8 @@
 <link as="font" crossorigin="" href="./assets/onest.woff" rel="preload" type="font/woff"/>
 <link href="./styles.css" rel="stylesheet"/>
 <script defer="" src="./app.js"></script>
+
+  <script defer src="../../assets/metrics.js" data-page="engineer-systems"></script>
 </head>
 <body id="top">
 <a class="skip-link" href="#main">К содержанию</a>
@@ -30,7 +32,7 @@
 <a href="#services">Услуги</a>
 <a href="#technology">Технологии</a>
 <a href="#company">О компании</a>
-<a href="#contacts">Контакты</a>
+<a href="#contacts">Заявка</a>
 </nav>
 <p class="header-region"><i aria-hidden="true"></i> Демонстрационный проект</p>
 </div>
@@ -133,7 +135,7 @@
 <h1 id="headline">Инженерные<br/>сети <em>без траншей</em></h1>
 <p class="hero-lede">Прокладываем водопровод под дорогами и заменяем старые трубы без вскрытия всей трассы.</p>
 <div class="hero-actions">
-<a class="action action-primary" href="#contacts">Обсудить объект</a>
+<a class="action action-primary" href="#contacts">Составить заявку</a>
 <a class="hero-technology-link" href="#technology">Как это работает</a>
 </div>
 </div>
@@ -218,6 +220,7 @@
 <div><h3>Поток в обход ремонта</h3><p>Насос забирает стоки из колодца выше участка ремонта и подаёт их по временному трубопроводу в колодец ниже по течению.</p></div>
 </article>
 </div>
+<a class="method-link action action-primary" href="#contacts" hidden>Выбрать для заявки</a>
 </div>
 <div class="other-methods">
 <details>
@@ -343,16 +346,32 @@
 <div class="frame">
 <div class="footer-main reveal">
 <div>
-<h2 id="contacts-title">Обсудим<br/>ваш объект.</h2>
-<p>Для расчёта работ обычно понадобятся генплан и краткое описание задачи.</p>
+<h2 id="contacts-title">Заявка<br/>на расчёт</h2>
+<p>Укажите, где проходит трасса и что нужно сохранить на время работ. Если есть генплан, приложите его к письму.</p>
+<p id="job-hint" hidden></p>
 </div>
-<div class="contact-details">
-<p class="contact-note">Демонстрационные контакты</p>
-<dl>
-<div><dt>Телефон</dt><dd>Не указан</dd></div>
-<div><dt>Электронная почта</dt><dd>project@example.com</dd></div>
-</dl>
+<form id="request" class="estimate" hidden>
+<label class="wide">Задача
+<select id="job">
+<option value="choice">Подобрать технологию</option>
+<option value="drill">Бурение под дорогой</option>
+<option value="burst">Замена трубы</option>
+<option value="bypass">Временный обвод</option>
+<option value="open">Открытая прокладка</option>
+<option value="excavation">Котлован и водопонижение</option>
+</select></label>
+<label>Сеть<select id="pipe">
+<option>Водоснабжение</option><option>Канализация</option><option>Общие работы</option>
+</select></label>
+<label>Длина, м<input id="length-m" type="number" inputmode="decimal" min="0.01" step="any" placeholder="Не знаю"/></label>
+<label class="wide">Условия на объекте
+<textarea id="conditions" rows="2" maxlength="400" placeholder="Например, под дорогой. Движение перекрыть нельзя."></textarea></label>
+<div class="wide estimate-draft">
+<p id="request-text" tabindex="-1"></p>
+<button type="submit" class="action action-primary">Скопировать заявку</button>
+<p class="contact-note" role="status">Демо. Заявка никуда не отправляется.</p>
 </div>
+</form>
 </div>
 <div class="footer-base">
 <a class="brand" href="#top">

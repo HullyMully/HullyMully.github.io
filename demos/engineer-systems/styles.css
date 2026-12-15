@@ -247,9 +247,6 @@ h1 em, h2 em { color: var(--blue); font-style: normal; }
 .footer-main { display: grid; grid-template-columns: 1.55fr 1fr; align-items: end; gap: 34px; padding-block-end: clamp(40px, 6vw, 83px); }
 .footer-main h2 + p { color: #c8dbe6; margin-block-start: 19px; max-width: 400px; }
 .contact-note { color: #c2d6e2; font-size: 14px; margin-block-end: 11px; }
-.contact-details dl > div { border-block-start: 1px solid #3d5766; padding-block: 13px; }
-.contact-details dt { color: #c2d6e2; font-size: 14px; }
-.contact-details dd { font-size: clamp(20px, 3vw, 32px); font-weight: 650; letter-spacing: .006em; overflow-wrap: anywhere; }
 .footer-base { border-block-start: 1px solid #334a58; padding-block-start: 25px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .footer-base p, .top-link { color: #acc4d2; font-size: 13px; }
 .top-link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; }
@@ -383,3 +380,25 @@ h1 em, h2 em { color: var(--blue); font-style: normal; }
  .net svg { width:min(100%, clamp(440px, calc(190svh - 700px), 790px)); }
  .net .section-intro p { margin-top:10px; font-size:17px; }
 }
+
+/* A compact field sheet, linked to the active underground section. */
+.method-link { margin: 0 clamp(18px, 3.3vw, 45px) clamp(18px, 3.3vw, 45px); }
+.footer-main { align-items:start; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+.estimate { display:grid; grid-template-columns: minmax(0,1.35fr) minmax(0,1fr); gap:16px; }
+.estimate label { display:grid; gap:6px; min-width:0; color:#cee1ec; font-size:14px; }
+.estimate .wide { grid-column:1/-1; }
+.estimate :is(input,textarea,select) { width:100%; min-width:0; padding:11px 12px; color-scheme:dark; font:400 16px/1.45 Onest,sans-serif; border-radius:3px; border:1px solid #547485; background:#0d202c; color:#f6fcff; }
+.estimate :is(input,textarea,select):focus { border-color:var(--blue); outline-offset:2px; }
+.estimate textarea { resize:vertical; }
+.estimate ::placeholder { color:#a0b7c4; }
+.estimate-draft { border-inline-start:2px solid var(--blue); padding:0 0 0 18px; }
+#request-text { overflow-wrap:anywhere; user-select:text; -webkit-user-select:text; margin-bottom:16px; }
+.estimate button { border:0; cursor:pointer; }
+.estimate .contact-note { margin:10px 0 0; font-size:13px; }
+@media(max-width:850px) { .footer-main { grid-template-columns:1fr; } }
+@media(max-width:480px) { .estimate { gap:12px; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); } .estimate :is(input,select) { padding-inline:6px; } .estimate button { width:100%; } }
+@media(max-width:375px) { .estimate { grid-template-columns:minmax(0,1fr); } }
+
+#job-hint { max-width:370px; margin-top:20px; color:#96dcfa; }
+#job-hint::before { display:block; content:""; width:40px; height:2px; margin-bottom:13px; background:var(--blue); }
+@media(max-width:850px) { #job-hint { margin-top:13px; font-size:14px; } #job-hint::before { display:none; } }
