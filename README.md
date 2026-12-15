@@ -22,3 +22,9 @@
 Локальный запуск без сборки: `python3 -m http.server 8000` из корня репозитория.
 
 GitHub Pages публикует корень `main`. Исходные ассеты и лицензии локальных шрифтов проектов находятся рядом с соответствующими демо.
+
+### Главная: витрина и подбор примеров
+
+Витрина использует существующие обложки и демо. Подбор ведёт к конкретной сцене, не хранит выбор и не отправляет сообщения. Живой просмотр и счётчики не менялись.
+
+Референсы: [Refero × Figma](https://styles.refero.design/style/5fd3b3b4-02ab-456a-87aa-e4395636b671) для типографики и полей, [Card Fan Carousel](https://21st.dev/@aayush-duhan/components/card-fan-carousel) и [Shared Element Gallery](https://21st.dev/@jahed/components/shared-element-gallery) для смены кадра, [Pinterest](https://www.pinterest.com/ideas/graphic-design-portfolio-examples/944714043618/) для композиции обложек. Код и материалы референсов не копировались.

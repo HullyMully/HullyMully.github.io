@@ -1,0 +1,155 @@
+[data-client-fit] {
+  --fit-ease: cubic-bezier(.2,.8,.2,1);
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-areas: "title work" "choices work" "contact work";
+  align-items: start;
+  align-content: start;
+  column-gap: var(--gap);
+  row-gap: clamp(20px, 2.7vw, 56px);
+  margin-top: clamp(76px, 9vw, 162px);
+  padding-top: clamp(22px, 2vw, 40px);
+  border-top: 1px solid;
+  scroll-margin-top: 24px;
+}
+[data-client-fit] h2 { grid-area: title; text-wrap: balance; }
+.fit-options {
+  position: relative;
+  grid-area: choices;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  align-self: center;
+  font-size: clamp(25px, 3.64vw, 76px);
+  font-weight: 500;
+  letter-spacing: -.045em;
+  line-height: 1.06;
+}
+.fit-options label {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-height: max(48px, 1.65em);
+  padding: .2em 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fit-options label + label { border-top: 1px solid var(--line); }
+.fit-options input, .fit-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.fit-options span { transition: transform .33s var(--fit-ease), color .18s ease-out; }
+.fit-options :focus-visible + span { outline: 2px solid currentColor; outline-offset: 3px; }
+.fit-options :checked + span { transform: translateX(1em); color: var(--accent); }
+.fit-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  width: .72em;
+  height: calc(100% / 3);
+  color: var(--accent);
+  transform: translateY(var(--fit-offset, 0));
+  transition: transform .36s var(--fit-ease);
+}
+.fit-results {
+  grid-area: work;
+  display: grid;
+  min-width: 0;
+  align-self: stretch;
+  isolation: isolate;
+}
+.fit-pair {
+  grid-area: 1/1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(12px, 1.25vw, 26px);
+  min-width: 0;
+}
+.fit-pair a {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+  align-content: start;
+  min-width: 0;
+  font-size: clamp(15px, 1.2vw, 23px);
+  line-height: 1.24;
+  transition: opacity .32s ease-out, transform .38s var(--fit-ease);
+}
+@supports (grid-template-rows: subgrid) {
+  .fit-pair { grid-template-rows: 1fr auto auto; }
+  .fit-pair a { grid-row: 1 / span 3; grid-template-rows: subgrid; }
+}
+.fit-pair[aria-hidden=true] { pointer-events: none; user-select: none; }
+.fit-pair[aria-hidden=true] a { opacity: 0; transform: translateY(9px); transition-duration: .12s; }
+.fit-pair[aria-hidden=false] { z-index: 1; }
+.fit-pair[aria-hidden=false] a + a { transition-delay: .055s; }
+.fit-image { display: block; position: relative; overflow: hidden; min-height: min(22vw, 456px); background: #f0efed; }
+.fit-image img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .6s var(--fit-ease);
+}
+.fit-pair[aria-hidden=true] img { transform: scale(1.09); }
+.fit-image img[src*="studio-mascot"] { object-fit: contain; padding: 5%; background: #dbcff9; }
+.fit-pair strong {
+  margin: .52em 0 .25em;
+  font-size: clamp(23px, 2.1vw, 44px);
+  line-height: 1.05;
+  letter-spacing: -.035em;
+  font-weight: 500;
+}
+.fit-action {
+  min-height: 2.5em;
+  max-width: 19em;
+  color: var(--muted);
+  text-wrap: pretty;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+  text-decoration-color: var(--line);
+}
+.fit-contact {
+  grid-area: contact;
+  justify-self: start;
+  align-self: end;
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: .82em 1.5em;
+  border-radius: 99px;
+  background: var(--ink);
+  color: white;
+  font-size: clamp(16px, 1.25vw, 22px);
+  font-weight: 600;
+  line-height: 1.2;
+  transition: background-color .18s ease-out, transform .18s ease-out;
+}
+#client-fit .fit-contact:is(:hover, :focus) { color: white; }
+.fit-contact:active { transform: scale(.975); }
+@media (hover: hover) {
+  .fit-options label:hover span, .fit-pair a:hover strong, .fit-pair a:hover .fit-action { color: var(--accent); }
+  .fit-pair a:hover img { transform: scale(1.04); }
+  .fit-contact:hover { background: var(--accent); }
+}
+@media (max-width: 760px) {
+  [data-client-fit] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "title" "choices" "work" "contact";
+    row-gap: 18px;
+  }
+  .fit-options { font-size: clamp(23px, 7.65vw, 40px); }
+  .fit-image { min-height: clamp(110px, 41vw, 250px); }
+  .fit-contact { justify-self: stretch; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-client-fit] *, .fit-options span, .fit-pair a, .fit-image img { transition: none !important; }
+  .fit-pair a, .fit-image img, .fit-contact:active { transform: none !important; }
+}

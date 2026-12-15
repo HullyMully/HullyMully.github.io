@@ -12,7 +12,13 @@
   <meta property="og:locale" content="ru_RU">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23e4002b' stroke-width='9'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="styles.css?v=scenes">
-  <script defer src="script.js?v=scenes"></script>
+  <link rel="stylesheet" href="portfolio-home.css?v=1">
+  <link rel="stylesheet" href="hero-reel.css?v=1">
+  <link rel="stylesheet" href="client-fit.css?v=1">
+  <script defer src="script.js?v=home-reel"></script>
+  <script defer src="portfolio-home.js?v=1"></script>
+  <script defer src="hero-reel.js?v=1"></script>
+  <script defer src="client-fit.js?v=1"></script>
 
   <link rel="stylesheet" href="assets/metrics.css">
   <script defer src="assets/metrics.js" data-page="home"></script>
@@ -28,11 +34,17 @@
       </nav>
     </header>
     <main>
+      <div class="identity">
       <h1 aria-label="Давид Цыкунов"><span>Давид</span><svg class="orbit" viewBox="-51 -51 102 102" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.55"><ellipse rx="48" ry="15" transform="rotate(0)"/><ellipse rx="48" ry="15" transform="rotate(10)"/><ellipse rx="48" ry="15" transform="rotate(20)"/><ellipse rx="48" ry="15" transform="rotate(30)"/><ellipse rx="48" ry="15" transform="rotate(40)"/><ellipse rx="48" ry="15" transform="rotate(50)"/><ellipse rx="48" ry="15" transform="rotate(60)"/><ellipse rx="48" ry="15" transform="rotate(70)"/><ellipse rx="48" ry="15" transform="rotate(80)"/><ellipse rx="48" ry="15" transform="rotate(90)"/><ellipse rx="48" ry="15" transform="rotate(100)"/><ellipse rx="48" ry="15" transform="rotate(110)"/><ellipse rx="48" ry="15" transform="rotate(120)"/><ellipse rx="48" ry="15" transform="rotate(130)"/><ellipse rx="48" ry="15" transform="rotate(140)"/><ellipse rx="48" ry="15" transform="rotate(150)"/><ellipse rx="48" ry="15" transform="rotate(160)"/><ellipse rx="48" ry="15" transform="rotate(170)"/></g></svg><span>Цыкунов</span></h1>
       <div class="offer">
         <p>Делаю сайты для бизнеса: от&nbsp;лендинга до&nbsp;каталога.</p>
-        <a href="#editor" hidden>Попробовать админку</a>
+        <div class="offer-actions">
+          <a class="offer-match" href="#client-fit" hidden>Подобрать примеры</a>
+          <a class="offer-admin" href="#editor" hidden>Попробовать админку</a>
+        </div>
       </div>
+      </div>
+      <section data-hero-reel id="reel" hidden></section>
       <section id="projects" aria-labelledby="gallery-title">
         <div class="toolbar">
           <h2 id="gallery-title">Демо-проекты<sup>6</sup></h2>
@@ -134,6 +146,7 @@
           </article>
         </div>
       </section>
+      <section data-client-fit id="client-fit" hidden></section>
       <section id="about">
         <h2>Обо мне</h2>
         <div>

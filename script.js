@@ -560,6 +560,6 @@
     select(0);
   });
   panel.hidden = false;
-  document.querySelector('.offer a').hidden = false;
+  document.querySelector('.offer-admin').hidden = false;
   select(0);
 })();
