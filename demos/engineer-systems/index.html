@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<meta content="noindex, nofollow" name="robots"/>
+<meta content="#0a141d" name="theme-color"/>
+<meta content="Инженерные сети: интерактивный разрез, переключение технологий и ползунок хода работ." name="description"/>
+<meta content="website" property="og:type"/>
+<meta content="ru_RU" property="og:locale"/>
+<meta content="Инжсети — водоснабжение и канализация без траншей" property="og:title"/>
+<meta content="Инженерные сети: интерактивный разрез, переключение технологий и ползунок хода работ." property="og:description"/>
+<title>Инжсети — водоснабжение и канализация без траншей</title>
+<link href="./assets/mark.svg" rel="icon" type="image/svg+xml"/>
+<link as="font" crossorigin="" href="./assets/onest.woff" rel="preload" type="font/woff"/>
+<link href="./styles.css" rel="stylesheet"/>
+<script defer="" src="./app.js"></script>
+</head>
+<body id="top">
+<a class="skip-link" href="#main">К содержанию</a>
+<header class="site-header">
+<div class="frame header-inner">
+<a class="brand" href="#top">
+<img alt="" height="148" src="./assets/mark.svg" width="116"/>
+<span><b>ИНЖ<span class="brand-accent">СЕТИ</span></b><small>Инженерная инфраструктура</small></span>
+</a>
+<button aria-controls="main-nav" aria-expanded="false" class="menu-toggle" hidden="" type="button">Меню <span aria-hidden="true"></span></button>
+<nav aria-label="Основная навигация" class="main-nav" id="main-nav">
+<a href="#services">Услуги</a>
+<a href="#technology">Технологии</a>
+<a href="#company">О компании</a>
+<a href="#contacts">Контакты</a>
+</nav>
+<p class="header-region"><i aria-hidden="true"></i> Демонстрационный проект</p>
+</div>
+</header>
+<main id="main" tabindex="-1">
+<section aria-labelledby="headline" class="hero">
+<div aria-hidden="true" class="hero-art">
+<div class="hero-grid" data-depth="47"></div>
+<div class="hero-glow"></div>
+<div class="hero-model" data-depth="-86">
+<img alt="" fetchpriority="high" height="990" src="./assets/pipe.webp" width="1350"/>
+</div>
+<div class="hero-sweep"></div>
+</div>
+<div class="frame hero-inner">
+<div class="hero-copy">
+<p class="hero-kicker">Технологии водоснабжения и канализации</p>
+<h1 id="headline">Инженерные сети<br/><em>без траншей</em></h1>
+<p class="hero-lede">Проектируем, прокладываем и восстанавливаем водопровод и канализацию. <strong>Временная линия помогает сохранить работу сети там, где это возможно.</strong></p>
+<div class="hero-actions">
+<a class="action action-primary" href="#contacts">Обсудить объект</a>
+<a class="hero-technology-link" href="#technology">Как это работает</a>
+</div>
+</div>
+</div>
+</section>
+<div class="band">
+<div class="frame band-inner">
+<p>Работаем с</p>
+<ul><li>Водоканалами</li><li>Застройщиками</li><li>Промышленными предприятиями</li></ul>
+</div>
+</div>
+<section aria-labelledby="services-title" class="services light-section" id="services" tabindex="-1">
+<div class="frame">
+<div class="section-intro reveal">
+<div>
+<h2 id="services-title">Строим и обновляем<br/> инженерные сети</h2>
+<p>Подбираем способ прокладки после обследования объекта. Ведём работы от проектирования до ввода сети в эксплуатацию.</p>
+</div>
+</div>
+<div class="service-pair">
+<article class="service reveal">
+<h3>Водоснабжение</h3>
+<p>Прокладываем и заменяем водопровод. Выполняем испытания на герметичность, врезки и переключение со старой линии на новую.</p>
+</article>
+<article class="service reveal">
+<h3>Канализация</h3>
+<p>Строим и восстанавливаем напорные и напорно-самотечные сети. На время ремонта организуем водоотведение и временные обводные линии.</p>
+</article>
+</div>
+</div>
+</section>
+<section aria-labelledby="technology-title" class="technology" id="technology" tabindex="-1">
+<div class="frame">
+<div class="section-intro reveal">
+<div>
+<h2 id="technology-title">Что происходит<br/> <em>под поверхностью</em></h2>
+<p data-tech-intro="">Бурение под дорогой, замена старой трубы и временный обвод.</p>
+</div>
+</div>
+<div class="tech-explorer">
+<fieldset class="tech-switch" hidden="">
+<legend class="sr-only">Способ прокладки или ремонта</legend>
+<label><input checked="" name="method" type="radio" value="drill"/><span>Бурение ГНБ</span></label>
+<label><input name="method" type="radio" value="burst"/><span>Замена трубы</span></label>
+<label><input name="method" type="radio" value="bypass"/><span>Временный обвод</span></label>
+</fieldset>
+<div class="ground-view">
+<canvas aria-hidden="true" height="476" id="ground" width="1200"></canvas>
+</div>
+<div class="ground-controls" hidden="">
+<div class="diagram-stage">
+<p data-stage-title="">Протяжка трубы</p>
+<p data-stage-description="">Плеть ПНД тянут за расширителем через вертлюг.</p>
+</div>
+<ul aria-label="Обозначения на схеме" class="diagram-legend">
+<li><span aria-hidden="true" class="legend-key"></span><span data-legend-reference="">Трасса бурения</span></li>
+<li><span aria-hidden="true" class="legend-key legend-key-active"></span><span data-legend-active="">Новая труба</span></li>
+</ul>
+<div class="stage-control">
+<label for="stage">Ход работ</label>
+<input aria-valuetext="100%" id="stage" max="100" min="0" type="range" value="100"/>
+<output aria-hidden="true" for="stage">100%</output>
+</div>
+</div>
+<div class="tech-notes">
+<article class="tech-note" data-note="drill">
+<div><h3>Бурение под дорогой</h3><p>ГНБ показано в три прохода: пилотное бурение под дорогой, обратное расширение скважины и протяжка трубы. Профиль и число проходов определяют по грунтам и проекту.</p></div>
+<dl><div><dt>Диаметр</dt><dd>По проекту</dd></div><div><dt>С одной стоянки</dt><dd>По проекту</dd></div></dl>
+</article>
+<article class="tech-note" data-note="burst">
+<div><h3>Новая труба по старой трассе</h3><p>При статическом разрушении гидравлическая установка тянет головку через старую трубу. Фрагменты раздвигаются в грунт, вслед за расширителем идёт сваренная плеть ПНД.</p></div>
+<dl><div><dt>Диаметр</dt><dd>По проекту</dd></div><div><dt>С одной стоянки</dt><dd>По проекту</dd></div></dl>
+</article>
+<article class="tech-note" data-note="bypass">
+<div><h3>Поток в обход ремонта</h3><p>Насос забирает стоки из колодца выше участка ремонта и подаёт их по временному трубопроводу в колодец ниже по течению.</p></div>
+<dl><div><dt>Дальность переброски</dt><dd>По проекту</dd></div><div><dt>Объём притока</dt><dd>По проекту</dd></div></dl>
+</article>
+</div>
+</div>
+<div class="other-methods">
+<details>
+<summary>Открытая прокладка <span aria-hidden="true"></span></summary>
+<p>Монтируем трубопроводы диаметром <strong>по проекту</strong> открытым способом там, где это требуется по проекту.</p>
+</details>
+<details>
+<summary>Котлованы, траншеи и водопонижение <span aria-hidden="true"></span></summary>
+<p>Устраиваем котлованы и траншеи глубиной <strong>по расчёту</strong>. Рассчитываем нагрузки на крепь, оцениваем приток воды и подбираем насосы и способ водопонижения.</p>
+</details>
+</div>
+</div>
+</section>
+<section aria-labelledby="company-title" class="company light-section" id="company" tabindex="-1">
+<div class="frame">
+<div class="section-intro reveal">
+<div>
+<h2 id="company-title">От первого выезда<br/> до ввода в эксплуатацию</h2>
+<p>Проекты по прокладке и восстановлению инженерных сетей начинаются с обследования. Ниже показана типовая последовательность работ.</p>
+</div>
+</div>
+<ol class="process" role="list">
+<li class="reveal"><h3>Выезжаем на объект</h3><p>На месте уточняем условия, состояние сети и ограничения.</p></li>
+<li class="reveal"><h3>Подбираем решение</h3><p>Выбираем технологию по задаче и составляем <strong>индивидуальную смету</strong> на основе задания заказчика.</p></li>
+<li class="reveal"><h3>Выполняем работы</h3><p>Подбираем оборудование, насосы и трубы под условия объекта.</p></li>
+<li class="reveal"><h3>Сдаём сеть</h3><p>Проводим <strong>испытания</strong>, выполняем переключения и участвуем в приёмке по запросу заказчика.</p></li>
+</ol>
+</div>
+</section>
+<section aria-labelledby="media-title" class="media light-section" hidden="">
+<div class="frame">
+<h2 id="media-title">Видео о компании и работах</h2>
+<div class="media-grid">
+<figure hidden=""><video aria-label="О компании Инжсети" controls="" playsinline="" preload="none"></video><figcaption>О компании</figcaption></figure>
+<figure hidden=""><video aria-label="Как проходят работы Инжсети" controls="" playsinline="" preload="none"></video><figcaption>Как проходят работы</figcaption></figure>
+</div>
+</div>
+</section>
+</main>
+<footer aria-labelledby="contacts-title" class="site-footer" id="contacts">
+<div class="frame">
+<div class="footer-main reveal">
+<div>
+<h2 id="contacts-title">Обсудим<br/>ваш объект.</h2>
+<p>Для расчёта работ обычно понадобятся генплан и краткое описание задачи.</p>
+</div>
+<div class="contact-details">
+<p class="contact-note">Демонстрационные контакты</p>
+<dl>
+<div><dt>Телефон</dt><dd>Не указан</dd></div>
+<div><dt>Электронная почта</dt><dd>project@example.com</dd></div>
+</dl>
+</div>
+</div>
+<div class="footer-base">
+<a class="brand" href="#top">
+<img alt="" height="148" src="./assets/mark.svg" width="116"/>
+<span><b>ИНЖ<span class="brand-accent">СЕТИ</span></b><small>Инженерная инфраструктура</small></span>
+</a>
+<p>Демонстрационный проект</p>
+<a class="top-link" href="#top">Наверх</a>
+</div>
+</div>
+</footer>
+</body>
+</html>

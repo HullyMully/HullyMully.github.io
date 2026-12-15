@@ -1,0 +1,129 @@
+'use strict';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const nav=document.querySelector('#nav'),menu=document.querySelector('.menu-toggle');
+const header = menu.closest('header');
+header.addEventListener('focusout', event => {
+  if (event.relatedTarget && !header.contains(event.relatedTarget)) closeMenu();
+});
+matchMedia('(max-width: 760px)').addEventListener('change', closeMenu);
+function closeMenu(){menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Открыть меню');nav.classList.remove('open')}
+menu.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню');nav.classList.toggle('open',open)});
+nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){closeMenu();menu.focus()}});
+if('IntersectionObserver' in window&&!reduced.matches){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.07});document.documentElement.classList.add('js');document.querySelectorAll('.reveal').forEach(el=>observer.observe(el))}
+// A short scroll gesture starts a time-based, one-shot sequence. No ongoing scroll capture.
+const track=document.querySelector('.hero-track'),scene=document.querySelector('.hero-scene'),copy=scene.querySelector('.hero-copy'),services=document.querySelector('#services');
+const photos=[...document.querySelectorAll('.photo, .gallery-item, .lens-stage')];
+const smokeLayers = [...scene.querySelectorAll('.smoke[data-src]')];
+const compactScene = matchMedia('(max-width: 760px)');
+function loadSmoke() {
+  const source = compactScene.matches ? 'assets/smoke-768w.webp' : smokeLayers[0].dataset.src;
+  smokeLayers.forEach(image => {
+    if (image.getAttribute('src') !== source) image.src = source;
+  });
+}
+const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n)),phase=(n,a,b)=>clamp((n-a)/(b-a)),smooth=n=>n*n*(3-2*n);
+let state='ready',frame=0,ticking=false,gesture=0,touchY=null,lastWheel=0,ignoreUntil=0,launchTimer=0,veil=null,launchTarget=0;
+const props=(values)=>{for(const [k,v] of Object.entries(values))scene.style.setProperty(k,v)};
+const instant=y=>window.scrollTo({top:y,behavior:'instant'});
+const atTop=()=>window.scrollY<28;
+function removeVeil(){if(veil){veil.remove();veil=null;}}
+function createVeil(){removeVeil();veil=document.createElement('div');veil.className='launch-veil';veil.setAttribute('aria-hidden','true');for(let i=0;i<2;i++){const img=document.createElement('img');img.src=smokeLayers[0].src;img.alt='';img.className='veil-cloud veil-cloud-'+i;veil.append(img)}document.body.append(veil);return veil;}
+function clearMotion(){cancelAnimationFrame(frame);clearTimeout(launchTimer);removeVeil();document.documentElement.classList.remove('launch-active');scene.removeAttribute('style');scene.removeAttribute('data-exited');copy.inert=false;gesture=0;}
+function resetMotion(){clearMotion();state='ready';}
+function stopMotion(complete=false){if(complete&&state==='playing'){instant(launchTarget);services.querySelector('.section-head')?.classList.add('visible');}clearMotion();state='done';ignoreUntil=performance.now()+350;schedule();}
+function startLaunch(){if(state!=='ready'||reduced.matches)return;state='playing';gesture=0;loadSmoke();document.documentElement.classList.add('launch-active');instant(0);
+ const start=performance.now(),distance=scene.clientWidth+scene.querySelector('.car-track').offsetWidth*.75;
+ launchTarget=Math.max(0,services.getBoundingClientRect().top+scrollY+2);
+ const duration=1750;
+ // The veil exists only during the handoff. It is removed even if a frame is skipped.
+ launchTimer=setTimeout(()=>{if(state==='playing')stopMotion(true)},duration+180);
+ function step(now){if(state!=='playing')return;const t=clamp((now-start)/duration),roll=phase(t,0,.57),drive=phase(t,.13,.56),accelerate=drive*drive*drive;
+  const trailIn=smooth(phase(t,.19,.39)),trailOut=1-smooth(phase(t,.50,.77)),drift=phase(t,.19,.78);
+  props({'--car-x':`${accelerate*distance}px`,'--car-blur':`${Math.sin(Math.PI*drive)*.35}px`,'--spin':`${roll*270+drive*drive*1550}deg`,'--wheel-opacity':1,'--smoke-opacity':trailIn*trailOut,'--smoke-x':`${-33+drift*65}%`,'--smoke-scale':.62+drift*1.25,'--smoke-rise':`${-drift*38}%`,'--mark-opacity':1-smooth(phase(t,.40,.69)),'--mark-y':`${-smooth(phase(t,0,.65))*35}px`,'--copy-opacity':1-smooth(phase(t,.10,.29)),'--wash':0});
+  if(t>.29){scene.dataset.exited='true';copy.inert=!copy.contains(document.activeElement)}
+  if(t>=.48&&t<1){const layer=veil||createVeil(),d=phase(t,.48,1),alpha=smooth(phase(t,.48,.64))*(1-smooth(phase(t,.68,.99)));layer.style.opacity=String(alpha*.78);layer.style.setProperty('--drift',`${-24+d*72}%`);layer.style.setProperty('--rise',`${15-d*66}%`);layer.style.setProperty('--grow',String(1+d*.65));layer.style.setProperty('--drift-back',`${-36+d*50}%`);layer.style.setProperty('--rise-back',`${28-d*80}%`);}
+  if(t>=.61){services.querySelector('.section-head')?.classList.add('visible');instant(launchTarget*smooth(phase(t,.61,.88)));}else instant(0);
+  if(t<1)frame=requestAnimationFrame(step);else stopMotion(true);
+ }frame=requestAnimationFrame(step);
+}
+// A hidden tab or interrupted page must not retain a transition layer.
+addEventListener('pagehide',()=>{if(state==='playing')stopMotion(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='playing')stopMotion(false)});
+function wheelInput(e){if(reduced.matches||e.ctrlKey||nav.classList.contains('open')||document.querySelector('dialog[open]')||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;if(state==='playing'){if(e.cancelable)e.preventDefault();return;}if(state!=='ready'||!atTop()||e.deltaY<=0)return;const now=performance.now();if(now-lastWheel>240)gesture=0;lastWheel=now;gesture+=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1);if(e.cancelable)e.preventDefault();if(gesture>=18)startLaunch();}
+addEventListener('wheel',wheelInput,{passive:false});
+addEventListener('touchstart',e=>{touchY=e.touches.length===1?e.touches[0].clientY:null},{passive:true});
+addEventListener('touchmove',e=>{if(reduced.matches||nav.classList.contains('open')||document.querySelector('dialog[open]')||touchY===null||e.touches.length!==1)return;if(state==='playing'){if(e.cancelable)e.preventDefault();return;}if(state==='ready'&&atTop()&&touchY-e.touches[0].clientY>0){if(e.cancelable)e.preventDefault();if(touchY-e.touches[0].clientY>18)startLaunch();}},{passive:false});
+addEventListener('touchend',()=>{touchY=null},{passive:true});addEventListener('touchcancel',()=>{touchY=null},{passive:true});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&state==='playing'){stopMotion(true);services.focus({preventScroll:true});return}if(reduced.matches||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('a,button,input,select,textarea,summary,[contenteditable]'))return;if(['ArrowDown','PageDown',' '].includes(e.key)&&(state==='playing'||state==='ready'&&atTop())){e.preventDefault();if(state==='ready')startLaunch();}});
+// Explicit navigation always wins over the cinematic sequence.
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{if(state==='playing')stopMotion();if(a.getAttribute('href')==='#top'){resetMotion();ignoreUntil=performance.now()+400;}else if(state==='ready'){state='done';ignoreUntil=performance.now()+800;}}));
+function renderMotion(){ticking=false;if(reduced.matches)return;const vh=innerHeight;for(const photo of photos){const r=photo.getBoundingClientRect();if(r.bottom>0&&r.top<vh){const limit=Math.min(innerWidth>760?34:18,r.height*.065);const shift=clamp((vh*.5-r.top-r.height*.5)*.085,-limit,limit);photo.style.setProperty('--photo-shift',`${shift}px`);photo.style.setProperty('--photo-scale',String(1+2*limit/r.height+.02));}}
+ if(state==='done'&&performance.now()>ignoreUntil){if(scrollY<5)resetMotion();else if(scene.dataset.exited==='true'&&scrollY<scene.offsetHeight*.65){scene.removeAttribute('style');scene.removeAttribute('data-exited');copy.inert=false;}}
+ // Scrollbar dragging and other explicit deep navigation remain native.
+ if(state==='ready'&&scrollY>28)state='done';
+}
+function schedule(){if(!ticking){ticking=true;requestAnimationFrame(renderMotion)}}
+function configureMotion(){resetMotion();document.documentElement.classList.toggle('motion-ready',!reduced.matches);if(reduced.matches)photos.forEach(p=>{p.style.removeProperty('--photo-shift');p.style.removeProperty('--photo-scale')});schedule()}
+addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});reduced.addEventListener?.('change',configureMotion);configureMotion();
+// The macro callout is part of the artwork, not a slider.
+const categoryButtons=[...document.querySelectorAll('[data-category]')];
+const priceTabs=[...document.querySelectorAll('[data-price-tab]')];
+const priceGroups=[...document.querySelectorAll('[data-group]')];
+let selectedCategory=1, requestCategory=null;
+function chooseCategory(n){selectedCategory=n;categoryButtons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.category)===n)));priceGroups.forEach(g=>g.querySelectorAll('.price-value').forEach(v=>v.hidden=Number(v.dataset.cat)!==n));}
+const pageSize=5, pricePagination=document.querySelector('.price-pagination'), pageCount=document.querySelector('#price-page-count'), prevPrice=document.querySelector('#price-prev'), nextPrice=document.querySelector('#price-next');
+let activePriceGroup=0, pricePage=0;
+function renderPricePage(){
+ const group=priceGroups.find(g=>Number(g.dataset.group)===activePriceGroup), rows=[...group.querySelectorAll('.price-entry')], pages=Math.ceil(rows.length/pageSize);
+ pricePage=clamp(pricePage,0,pages-1);
+ rows.forEach((row,i)=>{row.hidden=i<pricePage*pageSize||i>=(pricePage+1)*pageSize;if(row.hidden)row.querySelectorAll('details[open]').forEach(d=>d.open=false)});
+ pricePagination.hidden=false;
+ pageCount.textContent=`${pricePage*pageSize+1}–${Math.min((pricePage+1)*pageSize,rows.length)} из ${rows.length} услуг`;
+ prevPrice.disabled=pricePage===0;nextPrice.disabled=pricePage>=pages-1;
+}
+function chooseGroup(n){activePriceGroup=n;pricePage=0;priceTabs.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.priceTab)===n)));priceGroups.forEach(g=>{g.hidden=Number(g.dataset.group)!==n;g.querySelectorAll('details[open]').forEach(d=>d.open=false)});renderPricePage();}
+prevPrice.addEventListener('click',()=>{pricePage--;renderPricePage()});nextPrice.addEventListener('click',()=>{pricePage++;renderPricePage()});
+// Keep catalogue height independent of selected group, price category or page.
+const priceMain=document.querySelector('.price-main'), priceContent=document.querySelector('#price-content');
+const priceDetailDialog=document.createElement('dialog');
+priceDetailDialog.id='price-detail-dialog';priceDetailDialog.setAttribute('aria-labelledby','price-detail-title');
+priceDetailDialog.innerHTML='<div class="dialog-head"><h2 id="price-detail-title"></h2><button type="button">Закрыть</button></div><div class="price-description"></div>';
+document.body.append(priceDetailDialog);
+const detailTitle=priceDetailDialog.querySelector('h2'),detailBody=priceDetailDialog.querySelector('.price-description'),detailClose=priceDetailDialog.querySelector('button');
+let lastDetail=null;
+if(typeof priceDetailDialog.showModal==='function'){
+ document.querySelectorAll('.price-details').forEach(details=>{
+  const trigger=document.createElement('button');trigger.type='button';trigger.className='price-details-trigger';trigger.textContent='Что входит';trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','price-detail-dialog');
+  details.before(trigger);details.hidden=true;
+  trigger.addEventListener('click',()=>{lastDetail=trigger;detailTitle.textContent=details.closest('.price-entry').querySelector('h4').textContent;detailBody.replaceChildren(...[...details.querySelector('.price-description').children].map(n=>n.cloneNode(true)));priceDetailDialog.showModal();detailClose.focus();});
+ });
+ detailClose.addEventListener('click',()=>priceDetailDialog.close());
+ priceDetailDialog.addEventListener('click',e=>{if(e.target===priceDetailDialog)priceDetailDialog.close()});
+ priceDetailDialog.addEventListener('close',()=>lastDetail?.focus({preventScroll:true}));
+ priceMain.classList.add('price-stable');
+ // Measure real text at the current width, including the widest category price.
+ const measure=document.createElement('div');measure.className='price-measure';measure.setAttribute('aria-hidden','true');measure.inert=true;
+ for(const group of priceGroups){const clone=group.cloneNode(true);clone.hidden=false;clone.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));clone.querySelectorAll('.price-entry').forEach(row=>{row.hidden=false;const values=[...row.querySelectorAll('.price-value')];const longest=values.reduce((a,b)=>a.textContent.trim().length>=b.textContent.trim().length?a:b);values.forEach(v=>v.hidden=v!==longest);});measure.append(clone);}
+ let lastWidth=0;
+ function measurePrice(force=false){const width=priceContent.clientWidth;if(!width||!force&&width===lastWidth)return;lastWidth=width;priceContent.append(measure);
+  const compact=matchMedia('(max-width:760px)').matches;
+  const rows=[...measure.querySelectorAll('.price-entry')];
+  let rowSize=compact?76:62,titleSize=0;
+  for(const row of rows)rowSize=Math.max(rowSize,Math.ceil(row.getBoundingClientRect().height));
+  for(const title of measure.querySelectorAll('h3'))titleSize=Math.max(titleSize,Math.ceil(title.getBoundingClientRect().height));
+  priceMain.style.setProperty('--price-row-size',`${rowSize+1}px`);priceMain.style.setProperty('--price-title-size',`${titleSize+1}px`);measure.remove();
+ }
+ measurePrice(true);if('ResizeObserver' in window)new ResizeObserver(()=>measurePrice()).observe(priceContent);else addEventListener('resize',()=>measurePrice());document.fonts?.ready.then(()=>measurePrice(true));
+}
+chooseGroup(0);
+categoryButtons.forEach(b=>b.addEventListener('click',()=>chooseCategory(Number(b.dataset.category))));
+priceTabs.forEach(b=>b.addEventListener('click',()=>chooseGroup(Number(b.dataset.priceTab))));
+document.querySelectorAll('[data-price-group]').forEach(a=>a.addEventListener('click',()=>chooseGroup(Number(a.dataset.priceGroup))));
+const gallery=[...document.querySelectorAll('[data-gallery]')],dialog=document.querySelector('#gallery-dialog'),dialogImage=document.querySelector('#gallery-image'),counter=document.querySelector('#gallery-count');let current=0,lastGallery=null;
+function showImage(index){current=(index+gallery.length)%gallery.length;const img=gallery[current].querySelector('img');dialogImage.src=img.getAttribute('src');dialogImage.alt=img.alt;counter.textContent=`${current+1} / ${gallery.length}`}
+gallery.forEach((button,i)=>button.addEventListener('click',()=>{lastGallery=button;showImage(i);if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');document.querySelector('#gallery-close').focus()}));
+function closeGallery(){if(dialog.close)dialog.close();else dialog.removeAttribute('open')}
+document.querySelector('#gallery-close').addEventListener('click',closeGallery);document.querySelector('#gallery-prev').addEventListener('click',()=>showImage(current-1));document.querySelector('#gallery-next').addEventListener('click',()=>showImage(current+1));dialog.addEventListener('click',e=>{if(e.target===dialog)closeGallery()});dialog.addEventListener('close',()=>lastGallery?.focus());dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')showImage(current-1);if(e.key==='ArrowRight')showImage(current+1)});
+const form=document.querySelector('#request-form'),select=document.querySelector('#service'),result=document.querySelector('#request-result'),output=document.querySelector('#request-text'),status=document.querySelector('#copy-status');document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{select.value=link.dataset.service;requestCategory=link.classList.contains('price-book')?selectedCategory:null;result.hidden=true;status.textContent=''}));select.addEventListener('change',()=>{requestCategory=null;result.hidden=true});form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);output.value=`Здравствуйте! Хочу записаться в Auto Care.\nУслуга: ${data.get('service')}${requestCategory===null?'':`\nКатегория по прайсу: ${requestCategory} (уточнить при записи)`}\nАвтомобиль: ${data.get('car').trim()}\nПожелания: ${data.get('message').trim()||'Не указаны'}`;result.hidden=false;status.textContent='';output.focus()});
+document.querySelector('#copy-request').addEventListener('click',async()=>{try{if(!navigator.clipboard)throw Error('clipboard unavailable');await navigator.clipboard.writeText(output.value);status.textContent='Текст скопирован.'}catch{output.focus();output.select();try{status.textContent=document.execCommand('copy')?'Текст скопирован.':'Выделен текст. Скопируйте его вручную.'}catch{status.textContent='Выделен текст. Скопируйте его вручную.'}}});
+document.querySelectorAll('a[href="#top"]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();closeMenu();window.scrollTo({top:0,behavior:'instant'});document.querySelector('.header .brand').focus({preventScroll:true});if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch{}}}));

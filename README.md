@@ -1,6 +1,9 @@
-# hullymully.github.io
+# Давид Цыкунов — портфолио веб-разработчика
 
-Personal portfolio site for **David Tsykunov** — junior Python / AI Automation developer.
-Bilingual: English / Russian.
+[Открыть портфолио](https://hullymully.github.io/)
 
-Live: [hullymully.github.io](https://hullymully.github.io/)
+Шесть самостоятельных статических веб-демо в каталоге `demos/`. Названия, контент и формы в демо не относятся к реальным организациям; формы не отправляют заявки.
+
+Локальный запуск без сборки: `python3 -m http.server 8000` из корня репозитория.
+
+GitHub Pages публикует корень `main`. Исходные ассеты и лицензии локальных шрифтов проектов находятся рядом с соответствующими демо.
