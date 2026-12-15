@@ -36,25 +36,112 @@
 </div>
 </header>
 <main id="main" tabindex="-1">
-<section aria-labelledby="headline" class="hero">
+<section aria-labelledby="headline" class="hero" id="xray">
 <div aria-hidden="true" class="hero-art">
 <div class="hero-grid" data-depth="47"></div>
 <div class="hero-glow"></div>
-<div class="hero-model" data-depth="-86">
-<img alt="" fetchpriority="high" height="990" src="./assets/pipe.webp" width="1350"/>
+<div class="hero-model" data-depth="-62">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 760" fill="none" focusable="false">
+<defs>
+<linearGradient id="pe" x1="0" x2="0" y1="0" y2="1">
+<stop stop-color="#13202b"/><stop offset=".018" stop-color="#41576b"/><stop offset=".077" stop-color="#263547"/>
+<stop offset=".16" stop-color="#384859"/><stop offset=".232" stop-color="#788e9d"/><stop offset=".257" stop-color="#8499a8"/>
+<stop offset=".29" stop-color="#596f80"/><stop offset=".4" stop-color="#2f414f"/><stop offset=".62" stop-color="#162431"/>
+<stop offset=".84" stop-color="#090e16"/><stop offset=".96" stop-color="#0d1b28"/><stop offset=".99" stop-color="#26546a"/><stop offset="1" stop-color="#070e12"/>
+</linearGradient>
+<linearGradient id="rim" x1="0" y1="1" x2=".95" y2="0">
+<stop stop-color="#8ec3d7"/><stop offset=".2" stop-color="#253849"/><stop offset=".42" stop-color="#1b2b3b"/><stop offset=".83" stop-color="#5a6e7c"/><stop offset="1" stop-color="#bdd6e6"/>
+</linearGradient>
+<linearGradient id="bore" x1="0" x2=".25" y1="0" y2="1">
+<stop stop-color="#040608"/><stop offset=".51" stop-color="#060e15"/><stop offset=".83" stop-color="#1a2a3a"/><stop offset=".96" stop-color="#405775"/><stop offset="1" stop-color="#6e8695"/>
+</linearGradient>
+<linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+<stop stop-color="#71eeff"/><stop offset=".05" stop-color="#006a8c"/><stop offset=".31" stop-color="#074361"/><stop offset=".64" stop-color="#052741"/><stop offset=".95" stop-color="#0677a1"/><stop offset="1" stop-color="#7bddf8"/>
+</linearGradient>
+<radialGradient id="deepwater" cx=".62" cy=".45" r=".65">
+<stop stop-color="#041a2a"/><stop offset=".65" stop-color="#083857"/><stop offset=".95" stop-color="#037ba7"/><stop offset="1" stop-color="#8efaff"/>
+</radialGradient>
+<path id="barrel" d="M0 -223H1060V223H0A139 223 0 1 1 0 -223"/>
+<path id="jacket" d="M0 -230H29A143 230 0 0 1 29 230H0Z"/>
+<path id="jacket-face" d="M0 -230A143 230 0 0 1 0 230L0 222A139 222 0 0 0 0 -222Z"/>
+<g id="band">
+<use href="#jacket" fill="url(#pe)" stroke="#0a161c" stroke-width="2"/>
+<path d="M25 -230A143 230 0 0 1 25 230" stroke="#babec3" stroke-opacity=".35" stroke-width="4"/>
+<use href="#jacket-face" fill="url(#rim)" stroke="#151d2b"/>
+</g>
+<g id="sleeve">
+<use href="#barrel" fill="url(#pe)" stroke="#59768a"/>
+<path d="M50 -221H1060M50 221H1060" stroke="#97f2ff" stroke-opacity=".24" stroke-width="2"/>
+<path d="M68 -194H1060M138 179H1060" stroke="#109edd" stroke-width="6"/>
+<path d="M68 -187H1060M138 172H1060" stroke="#77dfff" stroke-width="1.5"/>
+<use href="#band" x="195"/><use href="#band" x="156"/>
+<use href="#band" x="48"/>
+<path d="M109 -222A139 222 0 0 1 109 222" stroke="#131d28" stroke-width="2"/>
+<path d="M113 -222A139 222 0 0 1 113 222" stroke="#eef8ff" stroke-opacity=".42" stroke-width="2"/>
+</g>
+<clipPath id="wetted"><path d="M0 -183H1060V183H0A114 183 0 1 1 0 -183"/></clipPath>
+<g id="rib">
+<ellipse rx="139" ry="223" stroke="#7ee8ff" stroke-width="1"/>
+<ellipse rx="114" ry="183" stroke="#7ee8ff" stroke-width="1" stroke-dasharray="6 6"/>
+</g>
+<g id="flow">
+<path d="M0 -102H77M52 119H115M89 -42H122M159 -118H230M39 52H149M191 72H203M240 -42H385M264 136H332M318 -146H355M319 10H359M410 69H520M482 -57H610M599 128H722M613 -109H673M687 -27H698M735 9H846M824 -75H918M890 152H958M982 122H1011M1034 45H1090M1082 -146H1154M1171 51H1208M1195 -89H1290" stroke="#60e1ff" stroke-width="2" stroke-linecap="round"/>
+<path d="M74 4h6M188 -88h17M43 -32h8M370 94h27M435 -58h6M548 -130h19M632 9h12M810 102h7M878 -14h14M1011 -86h5M1285 86h5" stroke="#d4fcff" stroke-width="4" stroke-linecap="round"/>
+</g>
+</defs>
+<g transform="translate(314 439) rotate(-21)">
+<use href="#sleeve"/>
+<ellipse rx="139" ry="223" fill="url(#rim)" stroke="#9eacba" stroke-width="1.5"/>
+<ellipse rx="133" ry="216" stroke="#111f2a" stroke-width="2"/>
+<ellipse rx="122" ry="196" stroke="#91a6b1"/>
+<ellipse rx="114" ry="183" fill="url(#bore)" stroke="#071017" stroke-width="3"/>
+<path d="M38 -173A114 183 0 0 0 38 173" stroke="#58859a" stroke-opacity=".26" stroke-width="2"/>
+<path d="M78 -130A114 183 0 0 0 78 130" stroke="#58859a" stroke-opacity=".18"/>
+</g>
+<g class="xray-mask">
+<g transform="translate(314 439) rotate(-21)">
+<use href="#barrel" fill="#07293d" stroke="#97edff" stroke-width="2"/>
+<g clip-path="url(#wetted)">
+<rect x="-120" y="-183" width="1180" height="366" fill="url(#water)"/>
+<g class="flow-lines"><use href="#flow"/><use href="#flow" x="1320"/></g>
+<g class="flow-lines flow-lines-back" opacity=".62" transform="scale(1 -1)"><use href="#flow" x="0" y="-12"/><use href="#flow" x="1320" y="-12"/></g>
+<ellipse rx="114" ry="183" fill="url(#deepwater)" opacity=".72"/>
+</g>
+<g stroke="#c1f5ff" stroke-width="1.5">
+<path d="M0 -183H1060M0 183H1060"/>
+<path d="M0 -203H1060M0 203H1060" stroke-dasharray="2 8" stroke-opacity=".6"/>
+</g>
+<g opacity=".32">
+<use href="#rib" x="60"/><use href="#rib" x="172"/><use href="#rib" x="211"/><use href="#rib" x="350"/><use href="#rib" x="489"/><use href="#rib" x="628"/><use href="#rib" x="767"/>
+</g>
+<g fill="#4fc9ec" fill-opacity=".09" stroke="#9cecff">
+<use href="#jacket" x="48"/><use href="#jacket" x="156"/><use href="#jacket" x="195"/>
+</g>
+<ellipse rx="139" ry="223" fill="#31d4ff" fill-opacity=".1" stroke="#abf8ff" stroke-width="2"/>
+<ellipse rx="114" ry="183" stroke="#ccfcff" stroke-width="3"/>
+<g stroke="#d2fbff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+<path d="M532 0H366l19 -15M366 0l19 15M898 0H732l19 -15M732 0l19 15"/>
+</g>
+</g>
+</g>
+</svg>
 </div>
-<div class="hero-sweep"></div>
 </div>
 <div class="frame hero-inner">
 <div class="hero-copy">
 <p class="hero-kicker">Технологии водоснабжения и канализации</p>
-<h1 id="headline">Инженерные сети<br/><em>без траншей</em></h1>
-<p class="hero-lede">Проектируем, прокладываем и восстанавливаем водопровод и канализацию. <strong>Временная линия помогает сохранить работу сети там, где это возможно.</strong></p>
+<h1 id="headline">Инженерные<br/>сети <em>без траншей</em></h1>
+<p class="hero-lede">Прокладываем водопровод под дорогами и заменяем старые трубы без вскрытия всей трассы.</p>
 <div class="hero-actions">
 <a class="action action-primary" href="#contacts">Обсудить объект</a>
 <a class="hero-technology-link" href="#technology">Как это работает</a>
 </div>
 </div>
+<fieldset class="pipe-mode" hidden>
+<legend class="sr-only">Вид трубы</legend>
+<label><input name="pipe" type="radio" value="outer" checked><span><svg aria-hidden="true" viewBox="0 0 24 24"><ellipse cx="9" cy="14" rx="6" ry="8" transform="rotate(-25 9 14)"/><path d="M6 6.5 14 3Q19 2 21 9Q23 15 18 18L12 21"/></svg>Корпус</span></label>
+<label><input name="pipe" type="radio" value="inner"><span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6.3" stroke-dasharray="3 2"/><path d="M2 12H22M12 2V22"/></svg>В разрезе</span></label>
+</fieldset>
 </div>
 </section>
 <div class="band">
@@ -102,6 +189,10 @@
 <canvas aria-hidden="true" height="476" id="ground" width="1200"></canvas>
 </div>
 <div class="ground-controls" hidden="">
+<button type="button" class="zoom-tool" aria-controls="ground" aria-pressed="false">
+<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/><path class="zoom-in" d="M10 7v6"/></svg>
+<span>Крупный план</span>
+</button>
 <div class="diagram-stage">
 <p data-stage-title="">Протяжка трубы</p>
 <p data-stage-description="">Плеть ПНД тянут за расширителем через вертлюг.</p>
@@ -119,22 +210,19 @@
 <div class="tech-notes">
 <article class="tech-note" data-note="drill">
 <div><h3>Бурение под дорогой</h3><p>ГНБ показано в три прохода: пилотное бурение под дорогой, обратное расширение скважины и протяжка трубы. Профиль и число проходов определяют по грунтам и проекту.</p></div>
-<dl><div><dt>Диаметр</dt><dd>По проекту</dd></div><div><dt>С одной стоянки</dt><dd>По проекту</dd></div></dl>
 </article>
 <article class="tech-note" data-note="burst">
 <div><h3>Новая труба по старой трассе</h3><p>При статическом разрушении гидравлическая установка тянет головку через старую трубу. Фрагменты раздвигаются в грунт, вслед за расширителем идёт сваренная плеть ПНД.</p></div>
-<dl><div><dt>Диаметр</dt><dd>По проекту</dd></div><div><dt>С одной стоянки</dt><dd>По проекту</dd></div></dl>
 </article>
 <article class="tech-note" data-note="bypass">
 <div><h3>Поток в обход ремонта</h3><p>Насос забирает стоки из колодца выше участка ремонта и подаёт их по временному трубопроводу в колодец ниже по течению.</p></div>
-<dl><div><dt>Дальность переброски</dt><dd>По проекту</dd></div><div><dt>Объём притока</dt><dd>По проекту</dd></div></dl>
 </article>
 </div>
 </div>
 <div class="other-methods">
 <details>
 <summary>Открытая прокладка <span aria-hidden="true"></span></summary>
-<p>Монтируем трубопроводы диаметром <strong>по проекту</strong> открытым способом там, где это требуется по проекту.</p>
+<p>Если к трассе есть открытый доступ, укладываем трубопровод в подготовленную траншею.</p>
 </details>
 <details>
 <summary>Котлованы, траншеи и водопонижение <span aria-hidden="true"></span></summary>
@@ -148,7 +236,7 @@
 <div class="section-intro reveal">
 <div>
 <h2 id="company-title">От первого выезда<br/> до ввода в эксплуатацию</h2>
-<p>Проекты по прокладке и восстановлению инженерных сетей начинаются с обследования. Ниже показана типовая последовательность работ.</p>
+<p>На месте проверяем, что нужно сохранить: движение по дороге, подачу воды или отвод стоков на время ремонта.</p>
 </div>
 </div>
 <ol class="process" role="list">

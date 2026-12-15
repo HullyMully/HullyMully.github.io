@@ -6,21 +6,21 @@
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta content="#102c2b" name="theme-color"/>
 <title>Горизонт — персональный подбор путешествий</title>
-<meta content="Туристическое агентство: карусель направлений, выбор страны, FAQ и локальный бриф." name="description"/>
+<meta content="Постройте маршрут на глобусе, сравните расстояния до шести городов и соберите запрос на путешествие." name="description"/>
 <meta content="Горизонт — персональный подбор путешествий" property="og:title"/>
-<meta content="Туристическое агентство: карусель направлений, выбор страны, FAQ и локальный бриф." property="og:description"/>
+<meta content="Постройте маршрут на глобусе, сравните расстояния до шести городов и соберите запрос на путешествие." property="og:description"/>
 <meta content="website" property="og:type"/>
 <meta content="assets/images/hero-coast.webp" property="og:image"/>
 <link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
 <link href="styles.css" rel="stylesheet"/>
-<script>document.documentElement.classList.add('nav-js')</script><script defer="" src="script.js"></script>
+<script>document.documentElement.classList.add('nav-js')</script><script defer src="script.js"></script><script defer src="atlas.js"></script>
 <meta content="noindex, nofollow" name="robots"/></head>
 <body>
 <a class="skip-link" href="#main">К содержанию</a>
 <header class="site-header" id="siteHeader">
 <a class="logo" href="#top">ГОРИЗОНТ<span class="logo-dot">.</span></a>
 <nav aria-label="Разделы сайта" class="desktop-nav">
-<a href="#destinations">Направления</a>
+<a class="route-link" href="#route" hidden>Маршрут</a><a href="#destinations">Направления</a>
 <a href="#services">Услуги</a>
 <a href="#team">О подходе</a>
 <a href="#how">Как работаем</a>
@@ -28,7 +28,7 @@
 <a class="header-cta" href="#request">Подобрать тур</a>
 <button aria-controls="mobileNav" aria-expanded="false" aria-label="Открыть меню" class="menu-button" id="menuButton" type="button"><span></span><span></span></button>
 <nav aria-label="Мобильное меню" class="mobile-nav" hidden="" id="mobileNav">
-<a href="#destinations">Направления</a><a href="#services">Услуги</a><a href="#team">О подходе</a><a href="#how">Как работаем</a><a href="#request">Подобрать тур</a>
+<a class="route-link" href="#route" hidden>Маршрут</a><a href="#destinations">Направления</a><a href="#services">Услуги</a><a href="#team">О подходе</a><a href="#how">Как работаем</a><a href="#request">Подобрать тур</a>
 </nav>
 </header>
 <main id="main">
@@ -39,11 +39,47 @@
 <h1 class="hero-title" id="heroTitle"><span class="title-clip"><span>ТВОЙ</span></span><span class="title-clip"><span>ГОРИЗОНТ.</span></span></h1>
 <div class="hero-lower animate-in">
 <p>Подбираем туры, отели и перелёты под ваши даты и бюджет.</p>
-<a class="btn btn-dark" href="#request">Подобрать тур</a>
+<a class="btn btn-dark" id="routeStart" href="#request">Подобрать тур</a>
 </div>
 <div aria-hidden="true" class="hero-seal"><span>TRAVEL<br/>PERSONALLY</span><svg viewbox="0 0 100 100"><circle cx="50" cy="50" r="30"></circle><path d="m50 15 5 30 30 5-30 5-5 30-5-30-30-5 30-5Z"></path></svg></div>
 </div>
-<div class="hero-footer"><span>ТУРЫ · ОТЕЛИ · АВИАБИЛЕТЫ</span><span>ТО, ЧТО ПОДОЙДЁТ ИМЕННО ВАМ</span></div>
+<div class="hero-footer"><span>ТУРЫ · ОТЕЛИ · АВИАБИЛЕТЫ</span><span><a href="#requestForm">Указать свои даты</a></span></div>
+</section>
+<section id="route" class="atlas" hidden aria-labelledby="atlasTitle">
+  <div class="atlas-copy">
+    <h2 id="atlasTitle">Куда летим<span>?</span></h2>
+    <div class="atlas-ticket">
+      <label>Откуда
+        <select id="port">
+          <option value="Москва" data-ll="55.75 37.62">Москва</option>
+          <option value="Санкт-Петербург" data-ll="59.94 30.31">Санкт-Петербург</option>
+          <option value="Казань" data-ll="55.79 49.12">Казань</option>
+          <option value="Екатеринбург" data-ll="56.84 60.61">Екатеринбург</option>
+          <option value="Омск" data-ll="54.99 73.37">Омск</option>
+          <option value="Новосибирск" data-ll="55.03 82.92">Новосибирск</option>
+        </select>
+      </label>
+      <label>Куда
+        <select id="landing">
+          <option value="Турция" data-ll="36.89 30.71">Анталья, Турция</option>
+          <option value="Египет" data-ll="27.26 33.81">Хургада, Египет</option>
+          <option value="Вьетнам" data-ll="20.95 107.08">Халонг, Вьетнам</option>
+          <option value="Таиланд" data-ll="7.88 98.39" selected>Пхукет, Таиланд</option>
+          <option value="Китай" data-ll="31.23 121.47">Шанхай, Китай</option>
+          <option value="ОАЭ" data-ll="25.2 55.27">Дубай, ОАЭ</option>
+        </select>
+      </label>
+    </div>
+    <div class="atlas-stats">
+      <output for="port landing" id="tripDistance"></output>
+      <span>По прямой<br/>между городами</span>
+    </div>
+    <a href="#requestForm" id="routeApply" class="btn btn-dark">Выбрать маршрут</a>
+  </div>
+  <div class="atlas-map" aria-hidden="true">
+    <canvas id="earth"></canvas>
+    <div class="map-inset"><img id="postcard" alt="" loading="lazy" src="assets/images/destination-thailand.webp" width="520" height="650"/></div>
+  </div>
 </section>
 <section aria-labelledby="introTitle" class="intro paper-band section-pad" id="intro">
 <div class="mini-label reveal"><span class="label-bullet"></span> ТУРИЗМ С ЧЕЛОВЕЧЕСКИМ ЛИЦОМ</div>
@@ -51,7 +87,7 @@
 <div class="intro-bottom reveal"><p>Расскажите, куда хочется поехать, когда и с кем. Поможем сравнить варианты и выбрать отдых под ваш запрос.</p><div class="intro-meta"><b>В ОДНОМ ЗАПРОСЕ</b><span>ДАТЫ, НАПРАВЛЕНИЕ И ПОЖЕЛАНИЯ</span></div></div>
 </section>
 <section aria-labelledby="destinationTitle" class="destinations dark-band" id="destinations">
-<div class="destinations-top"><span class="mini-label light reveal">ШЕСТЬ НАПРАВЛЕНИЙ</span><h2 class="section-block-title reveal" id="destinationTitle">КУДА<br/><span>ТЯНЕТ?</span></h2><div class="destinations-explain reveal"><p>Турция, Египет, Вьетнам, Таиланд, Китай и ОАЭ. Откройте то, что вам ближе — Команда подберёт варианты.</p><div class="gallery-controls"><button aria-label="Назад: пролистать направления" id="destPrev" type="button">Назад</button><button aria-label="Дальше: пролистать направления" id="destNext" type="button">Дальше</button></div></div></div>
+<div class="destinations-top"><h2 class="section-block-title reveal" id="destinationTitle">ШЕСТЬ<br/><span>СТРАН</span></h2><div class="destinations-explain reveal"><p>Выберите страну, если пока не определились с городом.</p><div class="gallery-controls"><button aria-label="Назад: пролистать направления" id="destPrev" type="button">Назад</button><button aria-label="Дальше: пролистать направления" id="destNext" type="button">Дальше</button></div></div></div>
 <div aria-label="Горизонтальная лента направлений" class="destination-track" id="destinationTrack" tabindex="0">
 <button class="destination-tile" data-destination="Турция" type="button"><img alt="Побережье Турции с традиционной яхтой и бирюзовым морем" loading="lazy" src="assets/images/destination-turkey.webp" width="520" height="650" sizes="(max-width: 650px) 81vw, (max-width: 1000px) 50vw, 480px" srcset="assets/images/destination-turkey.webp 520w"/><span class="destination-cover"></span><span class="tile-country">ТУРЦИЯ</span><span class="tile-theme">Побережье и города</span></button>
 <button class="destination-tile" data-destination="Египет" type="button"><img alt="Курортное побережье Красного моря, пальмы и тёплый свет" loading="lazy" src="assets/images/destination-egypt.webp" width="520" height="650" sizes="(max-width: 650px) 81vw, (max-width: 1000px) 50vw, 480px" srcset="assets/images/destination-egypt.webp 520w"/><span class="destination-cover"></span><span class="tile-country">ЕГИПЕТ</span><span class="tile-theme">Море и солнце</span></button>
@@ -91,7 +127,7 @@
 </div>
 <div class="faq-item reveal">
 <h3><button aria-controls="faq-answer-3" aria-expanded="false" class="faq-question" type="button"><span>Помогаете организовать семейный отдых?</span><span aria-hidden="true" class="faq-plus">+</span></button></h3>
-<div aria-hidden="true" class="faq-answer" id="faq-answer-3"><div class="faq-answer-inner"><p>Да, Команда подбирает путешествия для семей, пар и самостоятельных туристов.</p></div></div>
+<div aria-hidden="true" class="faq-answer" id="faq-answer-3"><div class="faq-answer-inner"><p>Да, команда подбирает путешествия для семей, пар и самостоятельных туристов.</p></div></div>
 </div>
 <div class="faq-item reveal">
 <h3><button aria-controls="faq-answer-4" aria-expanded="false" class="faq-question" type="button"><span>Можно обратиться без точных дат?</span><span aria-hidden="true" class="faq-plus">+</span></button></h3>
@@ -104,7 +140,7 @@
 </div>
 </section>
 <section aria-labelledby="requestTitle" class="request" id="request"><div aria-hidden="true" class="request-photo"><img alt="" loading="lazy" src="assets/images/journal-coast.webp" width="800" height="510" sizes="(max-width: 650px) 100vw, (max-width: 1000px) 65vw, 760px" srcset="assets/images/journal-coast-640w.webp 640w, assets/images/journal-coast.webp 800w"/></div><div class="request-dim"></div><div class="request-intro"><span class="mini-label light reveal">ПОДБОР ТУРА</span><h2 class="request-title reveal" id="requestTitle">ДАВАЙТЕ<br/>К МОРЮ<span>.</span></h2><p class="reveal">Или в город, который давно хотели увидеть. Начнём с ваших пожеланий.</p></div>
-<form class="request-form" id="requestForm" method="dialog"><div class="form-heading"><span>КАКОЙ ОТДЫХ ВАМ НУЖЕН?</span><p>Заполните детали. Сайт подготовит сообщение для туроператора.</p></div><div class="form-grid"><label><span>Направление</span><select id="destinationSelect" name="destination" required=""><option disabled="" selected="" value="">Выберите страну</option><option>Турция</option><option>Египет</option><option>Вьетнам</option><option>Таиланд</option><option>Китай</option><option>ОАЭ</option><option>Пока не решили</option></select></label><label><span>Формат</span><select name="format" required=""><option>Пакетный тур</option><option>Только отель</option><option>Только перелёт</option></select></label><label><span>Когда планируете?</span><input maxlength="100" name="dates" placeholder="Например, июнь 2027" required="" type="text"/></label><label><span>Количество человек</span><input max="30" min="1" name="travelers" required="" type="number" value="2"/></label><label><span>Город вылета</span><input maxlength="90" name="departure" placeholder="Например, ваш город" type="text"/></label><label><span>Бюджет</span><input maxlength="90" name="budget" placeholder="По желанию" type="text"/></label><label class="full"><span>Что важно в поездке?</span><textarea maxlength="600" name="notes" placeholder="Море, экскурсии, отдых с детьми, любимый отель..." rows="2"></textarea></label></div><button class="btn btn-dark form-button" type="submit">Подготовить черновик</button><p class="form-note">Форма готовит текст для копирования. Данные остаются на странице.</p><div class="form-result" hidden="" id="formResult"><label for="resultText">Текст запроса</label><textarea id="resultText" readonly="" rows="9"></textarea><button class="btn btn-outline" id="copyButton" type="button">Скопировать текст</button><p aria-live="polite" id="copyStatus" role="status"></p></div></form>
+<form class="request-form" id="requestForm" method="dialog"><div class="form-heading"><span>КАКОЙ ОТДЫХ ВАМ НУЖЕН?</span><p>Заполните детали. Сайт подготовит сообщение для туроператора.</p></div><div class="form-grid"><label><span>Направление</span><select id="destinationSelect" name="destination" required=""><option disabled="" selected="" value="">Выберите страну</option><option>Турция</option><option>Египет</option><option>Вьетнам</option><option>Таиланд</option><option>Китай</option><option>ОАЭ</option><option>Пока не решили</option></select></label><label><span>Формат</span><select name="format" required=""><option>Пакетный тур</option><option>Только отель</option><option>Только перелёт</option></select></label><label><span>Когда планируете?</span><input maxlength="100" name="dates" placeholder="Например, июнь 2027" required="" type="text"/></label><label><span>Количество человек</span><input max="30" min="1" name="travelers" required="" type="number" value="2"/></label><label><span>Город вылета</span><input maxlength="90" name="departure" placeholder="Например, ваш город" type="text"/></label><label><span>Бюджет</span><input maxlength="90" name="budget" placeholder="По желанию" type="text"/></label><label class="full" id="resortField" hidden><span>Город или курорт</span><input name="resort" type="text" maxlength="70"/></label><label class="full"><span>Что важно в поездке?</span><textarea maxlength="600" name="notes" placeholder="Море, экскурсии, отдых с детьми, любимый отель..." rows="2"></textarea></label></div><button class="btn btn-dark form-button" type="submit">Подготовить черновик</button><p class="form-note">Форма готовит текст для копирования. Данные остаются на странице.</p><div class="form-result" hidden="" id="formResult"><label for="resultText">Текст запроса</label><textarea id="resultText" readonly="" rows="9"></textarea><button class="btn btn-outline" id="copyButton" type="button">Скопировать текст</button><p aria-live="polite" id="copyStatus" role="status"></p></div></form>
 </section>
 </main>
 <footer class="footer dark-band"><div class="footer-top"><span>ГОРИЗОНТ · ТУРИСТИЧЕСКОЕ АГЕНТСТВО</span><a href="#top">Наверх</a></div><a aria-label="Горизонт — вернуться наверх" class="footer-wordmark" href="#top">ГОРИЗОНТ</a><div class="footer-bottom"><span>Туры, отели и перелёты · демонстрация подбора</span><span>Фотографии — художественные визуализации, не реальные предложения туроператоров</span><span>© <span id="year">2026</span> Горизонт</span></div></footer>

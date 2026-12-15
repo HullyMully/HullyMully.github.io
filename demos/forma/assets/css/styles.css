@@ -604,3 +604,83 @@ body{
 @media (min-width: 1051px) {
   .studio-copy h2 { font-size: clamp(70px, 6.4vw, 112px); }
 }
+
+/* All light masks use the photograph's own 3:2 space. */
+.lighting {padding-block:clamp(42px,5vw,84px) 0;border-top:1px solid var(--line);position:relative;z-index:4}
+.lighting h2 {margin:0 0 clamp(22px,2.4vw,40px);font:400 clamp(44px,5.4vw,106px)/1.02 var(--body);letter-spacing:-.06em}
+.lighting h2 em {color:#f1a07b;font:italic 500 1.15em/1 var(--serif);letter-spacing:-.046em}
+.lighting-brief {padding-block:12px;border-bottom:1px solid var(--accent-soft);font-size:clamp(14px,1.12vw,18px);white-space:nowrap;position:absolute;top:clamp(42px,5vw,84px);right:var(--gutter)}
+.lighting-crop {overflow:hidden;aspect-ratio:2.4;background:#272322;isolation:isolate;position:relative}
+.lighting-scene {position:absolute;width:100%;aspect-ratio:3/2;overflow:hidden;isolation:isolate;top:50%;left:50%;transform:translate(-50%,-52%)}
+.lighting-scene img,.lighting-scene > div {position:absolute;inset:0;width:100%;height:100%}
+.lighting-scene > div {opacity:0;pointer-events:none;transition:opacity .85s var(--ease)}
+.light-sunset {mix-blend-mode:multiply;background:linear-gradient(119deg,#674151 1%,#ad674a 43%,#ffb765 72%,#ffdfa8 100%)}
+.light-sunset::before,.light-night::before,.light-bounce::before,.light-bounce::after {content:"";position:absolute;inset:0}
+.light-sunset::before {
+  background:linear-gradient(151deg,#62374533 40%,#623745aa 40.3%,#62374599 46%,transparent 46.5%,transparent 62%,#62374577 62.5%,#623745aa 65%,transparent 65.4%);
+  mask-image:radial-gradient(ellipse 76% 74% at 61% 64%,#000,transparent 95%);
+}
+.light-night {
+  mix-blend-mode:multiply;
+  background:
+    radial-gradient(ellipse 22% 30% at 71% 53%,#ffd486,#e99e68 15%,#ae6955 31%,transparent 68%),
+    radial-gradient(ellipse 17% 35% at 57% 35%,#9f7756,transparent 92%),
+    radial-gradient(ellipse 18% 44% at 9% 46%,#a56b43,transparent 84%),
+    linear-gradient(106deg,#4a3c4c 0%,#594150 56%,#343350 80%,#283d61 93%);
+}
+.light-night::before {clip-path:polygon(83.75% 15.6%,99% 0,100% 0,100% 77%,83.75% 68%);background:linear-gradient(to bottom,#142443,#21355d 60%,#132036)}
+.light-bounce {
+  mix-blend-mode:screen;
+  background:
+    radial-gradient(ellipse 5.8% .38% at 73.55% 49.45%,#fff5b4 0%,#ffc357 47%,transparent 96%),
+    radial-gradient(ellipse .8% 2.2% at 73.65% 49.96%,#ffe2a4,transparent),
+    radial-gradient(ellipse 12% 9% at 73% 50%,#ff974432,transparent),
+    radial-gradient(ellipse .74% .25% at 22.64% 11.91%,#fff4ab,transparent),
+    radial-gradient(ellipse .68% .25% at 72.35% 12.98%,#fff4ab,transparent);
+}
+.light-bounce::before {
+  background:radial-gradient(ellipse 14% 25% at 71% 51%,#ff943f8c,transparent 78%),radial-gradient(ellipse 24% 10% at 72% 74%,#ff9a5029,transparent);
+  clip-path:polygon(68.1% 49.5%,79.1% 49.5%,89% 78%,53% 78%);
+  mask-image:linear-gradient(180deg,transparent 49%,#000 53%,transparent 80%);
+}
+.light-bounce::after {background:radial-gradient(ellipse 15% 23% at 22.64% 11.91%,#ffce7742,transparent 70%),radial-gradient(ellipse 18% 22% at 72.35% 12.98%,#ffce773d,transparent 75%)}
+.lighting-console:not([hidden]) {display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:8%;align-items:start;padding-top:14px}
+.lighting-control {min-width:0}
+#light-range {
+  --level:0%;display:block;width:100%;height:44px;margin:0;padding:0;
+  background:transparent;appearance:none;-webkit-appearance:none;cursor:ew-resize;touch-action:pan-y;
+}
+#light-range::-webkit-slider-runnable-track {height:2px;background:linear-gradient(to right,#f1a07b var(--level),#77655f var(--level))}
+#light-range::-moz-range-track {height:2px;background:#77655f}
+#light-range::-moz-range-progress {height:2px;background:#f1a07b}
+#light-range::-webkit-slider-thumb {
+  appearance:none;-webkit-appearance:none;margin-top:-9px;
+  width:20px;height:20px;border:0;border-radius:50%;background:#f1a07b;
+  box-shadow:0 0 0 4px var(--bg),0 0 0 5px #f1a07b88;
+}
+#light-range::-moz-range-thumb {width:20px;height:20px;border:0;border-radius:50%;background:#f1a07b;box-shadow:0 0 0 4px var(--bg),0 0 0 5px #f1a07b88}
+.lighting-choices {display:grid;grid-template-columns:repeat(3,1fr);margin-top:-4px}
+.lighting-choices button {min-height:44px;padding:0;background:none;border:none;font-size:clamp(15px,1.1vw,18px);font-weight:500;color:var(--fog)}
+.lighting-choices button:first-child {text-align:left}
+.lighting-choices button:last-child {text-align:right}
+.lighting-choices button[aria-pressed=true] {color:#f1a07b}
+.lighting-copy {max-width:42ch;margin:10px 0 0;color:var(--paper);font-size:clamp(15px,1.16vw,19px);line-height:1.6;min-height:4.8em}
+.lighting.is-direct .lighting-scene > div {transition:none}
+@media (hover:hover) and (pointer:fine) {
+  .lighting-choices button:hover,.lighting-brief:hover {color:#f1a07b}
+}
+@media (max-width:900px) {
+  .lighting-brief:not([hidden]) {position:static;display:inline-block}
+  .lighting-crop {aspect-ratio:1.5}
+  .lighting-scene {transform:translate(-50%,-50%)}
+  .lighting-console:not([hidden]) {display:block}
+  .lighting-copy {max-width:48ch;min-height:3.2em}
+}
+@media (max-width:640px) {
+  .lighting h2 {font-size:clamp(36px,10.6vw,64px)}
+  .lighting h2 em {display:block}
+  .lighting-crop {margin-inline:calc(-1 * var(--gutter));aspect-ratio:1.12}
+  .lighting-scene {width:135%;transform:translate(-58%,-50%)}
+  .lighting-console:not([hidden]) {padding-top:7px}
+  .lighting-copy {min-height:4.8em;margin-top:0}
+}

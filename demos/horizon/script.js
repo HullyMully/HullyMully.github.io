@@ -115,8 +115,11 @@
       tile.addEventListener('click', () => {
         if (preventClick) return;
         const select = $('#destinationSelect');
-        if (select) select.value = tile.dataset.destination || '';
-        $('#request')?.scrollIntoView({ behavior:reduceMotion?'instant':'smooth',block:'start' });
+        if (select) {
+          select.value = tile.dataset.destination || '';
+          select.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+        $('#requestForm')?.scrollIntoView({ behavior:reduceMotion?'instant':'smooth',block:'start' });
       });
     });
     updateProgress();
@@ -149,15 +152,17 @@
   const result = $('#formResult');
   const resultText = $('#resultText');
   const copyStatus = $('#copyStatus');
+  form?.addEventListener('input', () => { result.hidden = true; });
   form?.addEventListener('submit', e => {
     e.preventDefault();
     if (!form.reportValidity()) return;
     const data = new FormData(form);
     const field = k => String(data.get(k)||'').trim();
     const message = [
-      'Здравствуйте, Команда! Хочу подобрать путешествие с Горизонт.',
+      'Здравствуйте! Помогите подобрать путешествие.',
       '',
       `Направление: ${field('destination')}`,
+      ...(field('resort') ? [`Город или курорт: ${field('resort')}`] : []),
       `Формат: ${field('format')}`,
       `Даты: ${field('dates')}`,
       `Путешественников: ${field('travelers')}`,

@@ -111,9 +111,26 @@ if(typeof priceDetailDialog.showModal==='function'){
   let rowSize=compact?76:62,titleSize=0;
   for(const row of rows)rowSize=Math.max(rowSize,Math.ceil(row.getBoundingClientRect().height));
   for(const title of measure.querySelectorAll('h3'))titleSize=Math.max(titleSize,Math.ceil(title.getBoundingClientRect().height));
-  priceMain.style.setProperty('--price-row-size',`${rowSize+1}px`);priceMain.style.setProperty('--price-title-size',`${titleSize+1}px`);measure.remove();
+  measure.remove();
+  for (const [name, size] of [['--price-row-size', rowSize], ['--price-title-size', titleSize]]) {
+    const value = (size + 1) + 'px';
+    if (priceMain.style.getPropertyValue(name) !== value) priceMain.style.setProperty(name, value);
+  }
  }
- measurePrice(true);if('ResizeObserver' in window)new ResizeObserver(()=>measurePrice()).observe(priceContent);else addEventListener('resize',()=>measurePrice());document.fonts?.ready.then(()=>measurePrice(true));
+ // Never alter the observed box during WebKit's ResizeObserver delivery.
+ let pendingPriceFrame = false;
+ function schedulePriceMeasure() {
+   if (pendingPriceFrame) return;
+   pendingPriceFrame = true;
+   requestAnimationFrame(() => {
+     pendingPriceFrame = false;
+     measurePrice();
+   });
+ }
+ measurePrice(true);
+ if ('ResizeObserver' in window) new ResizeObserver(schedulePriceMeasure).observe(priceContent);
+ else addEventListener('resize', schedulePriceMeasure);
+ document.fonts?.ready.then(() => { lastWidth = 0; schedulePriceMeasure(); });
 }
 chooseGroup(0);
 categoryButtons.forEach(b=>b.addEventListener('click',()=>chooseCategory(Number(b.dataset.category))));
@@ -124,6 +141,62 @@ function showImage(index){current=(index+gallery.length)%gallery.length;const im
 gallery.forEach((button,i)=>button.addEventListener('click',()=>{lastGallery=button;showImage(i);if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');document.querySelector('#gallery-close').focus()}));
 function closeGallery(){if(dialog.close)dialog.close();else dialog.removeAttribute('open')}
 document.querySelector('#gallery-close').addEventListener('click',closeGallery);document.querySelector('#gallery-prev').addEventListener('click',()=>showImage(current-1));document.querySelector('#gallery-next').addEventListener('click',()=>showImage(current+1));dialog.addEventListener('click',e=>{if(e.target===dialog)closeGallery()});dialog.addEventListener('close',()=>lastGallery?.focus());dialog.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')showImage(current-1);if(e.key==='ArrowRight')showImage(current+1)});
-const form=document.querySelector('#request-form'),select=document.querySelector('#service'),result=document.querySelector('#request-result'),output=document.querySelector('#request-text'),status=document.querySelector('#copy-status');document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{select.value=link.dataset.service;requestCategory=link.classList.contains('price-book')?selectedCategory:null;result.hidden=true;status.textContent=''}));select.addEventListener('change',()=>{requestCategory=null;result.hidden=true});form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);output.value=`Здравствуйте! Хочу записаться в Auto Care.\nУслуга: ${data.get('service')}${requestCategory===null?'':`\nКатегория по прайсу: ${requestCategory} (уточнить при записи)`}\nАвтомобиль: ${data.get('car').trim()}\nПожелания: ${data.get('message').trim()||'Не указаны'}`;result.hidden=false;status.textContent='';output.focus()});
+const form=document.querySelector('#request-form'),select=document.querySelector('#service'),result=document.querySelector('#request-result'),output=document.querySelector('#request-text'),status=document.querySelector('#copy-status');document.querySelectorAll('[data-service]').forEach(link=>link.addEventListener('click',()=>{select.value=link.dataset.service;requestCategory=link.matches('.price-book, .care-book')?selectedCategory:null;result.hidden=true;status.textContent=''}));select.addEventListener('change',()=>{requestCategory=null;result.hidden=true});form.addEventListener('submit',e=>{e.preventDefault();if(!form.reportValidity())return;const data=new FormData(form);output.value=`Здравствуйте! Хочу записаться в Auto Care.\nУслуга: ${data.get('service')}${requestCategory===null?'':`\nКатегория по прайсу: ${requestCategory} (уточнить при записи)`}\nАвтомобиль: ${data.get('car').trim()}\nПожелания: ${data.get('message').trim()||'Не указаны'}`;result.hidden=false;status.textContent='';output.focus()});
 document.querySelector('#copy-request').addEventListener('click',async()=>{try{if(!navigator.clipboard)throw Error('clipboard unavailable');await navigator.clipboard.writeText(output.value);status.textContent='Текст скопирован.'}catch{output.focus();output.select();try{status.textContent=document.execCommand('copy')?'Текст скопирован.':'Выделен текст. Скопируйте его вручную.'}catch{status.textContent='Выделен текст. Скопируйте его вручную.'}}});
 document.querySelectorAll('a[href="#top"]').forEach(link=>link.addEventListener('click',e=>{e.preventDefault();closeMenu();window.scrollTo({top:0,behavior:'instant'});document.querySelector('.header .brand').focus({preventScroll:true});if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch{}}}));
+
+// The map and the full price list share one set of prices and one category.
+function initCareMap() {
+  const panel = services.querySelector('.care-map');
+  const pins = [...panel.querySelectorAll('.care-pin')];
+  const shots = panel.querySelectorAll('.care-shots img');
+  const picker = panel.querySelector('.care-category');
+  const book = panel.querySelector('.care-book');
+  const rows = [...document.querySelectorAll('#prices .price-entry')];
+  const entries = pins.map(pin => rows.find(row =>
+    row.querySelector('h4')?.textContent.trim() === pin.dataset.care));
+  if (entries.some(row => !row) || shots.length !== pins.length) return;
+  let active = pins.findIndex(pin => pin.getAttribute('aria-pressed') === 'true');
+  function syncPrice() {
+    picker.value = selectedCategory;
+    panel.querySelector('.care-amount').textContent =
+      entries[active].querySelector('[data-cat="' + selectedCategory + '"]').textContent;
+  }
+  function show(index) {
+    active = index;
+    pins.forEach((pin, i) => {
+      pin.setAttribute('aria-pressed', String(i === index));
+      shots[i].classList.toggle('current', i === index);
+    });
+    book.dataset.service = pins[index].dataset.care;
+    panel.querySelector('h3').textContent = pins[index].dataset.title || book.dataset.service;
+    panel.querySelector('p').textContent = entries[index].querySelector('.price-description').textContent;
+    syncPrice();
+  }
+  pins.forEach((pin, i) => {
+    pin.addEventListener('click', () => show(i));
+    pin.addEventListener('keydown', e => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      const next = (i + (e.key === 'ArrowRight' ? 1 : -1) + pins.length) % pins.length;
+      pins[next].focus({preventScroll:true});
+      show(next);
+    });
+  });
+  categoryButtons.forEach(button => {
+    const n = button.dataset.category;
+    picker.add(new Option('Категория ' + n, n));
+    button.addEventListener('click', syncPrice);
+  });
+  picker.addEventListener('change', () => {
+    chooseCategory(Number(picker.value));
+    syncPrice();
+  });
+  show(active);
+  services.querySelector('.section-head h2').textContent = 'Подобрать уход';
+  services.querySelector('.section-head p').textContent = 'Выберите зону на машине. Покажем, что входит в услугу и сколько она стоит.';
+  services.querySelector('.service-grid').hidden = true;
+  panel.hidden = false;
+  services.classList.add('with-map');
+}
+initCareMap();

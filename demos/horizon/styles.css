@@ -221,3 +221,42 @@
   html:not(.nav-js) .desktop-nav { display: flex; flex: 1 0 100%; flex-wrap: wrap; gap: 4px 14px; }
   html:not(.nav-js) .desktop-nav a { font-size: 12px; padding-block: 8px; }
 }
+
+/* Atlas: printed ticket on the edge of a celestial chart. */
+.route-link[hidden],.atlas[hidden],#resortField[hidden],#intro[hidden]{display:none!important}
+.atlas {
+  display:grid;grid-template-columns: minmax(0,43fr) minmax(0,57fr);
+  align-items:center;isolation:isolate;overflow:hidden;
+  position:relative;background:var(--paper);min-height: min(815px, 91svh);
+}
+.atlas-copy{padding:clamp(60px,6.6vw,108px) 2vw clamp(60px,6.6vw,108px) 5vw;z-index:1}
+.atlas h2{font:700 clamp(38px,5.75vw,106px)/.95 var(--display);letter-spacing:.01em;word-spacing:.055em;text-transform:uppercase;max-width:7em;margin-bottom:clamp(26px,3vw,60px)}
+.atlas h2 span{color:#418781}
+.atlas-ticket{border-top:1px dashed #7e9c92}
+.atlas-ticket label{display:block;position:relative;padding:16px 0 6px;border-bottom:1px dashed #7e9c92;color:#42625b;font:700 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase}
+.atlas-ticket label:after{content:"";position:absolute;bottom:26px;right:9px;width:10px;height:10px;border:solid var(--deep);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.atlas-ticket select{margin:0;display:block;padding:4px 28px 4px 0;appearance:none;-webkit-appearance:none;background:transparent;color:var(--deep);font:500 clamp(20px,2.1vw,38px)/1.3 var(--sans);letter-spacing:-.02em;min-height:46px;width:100%;border:0;border-radius:0;cursor:pointer}
+.atlas-stats{display:flex;align-items:center;gap:clamp(15px,2vw,40px);margin:clamp(26px,3vw,50px) 0}
+.atlas-stats output{white-space:nowrap;letter-spacing:-.04em;font:700 clamp(30px,3.8vw,66px)/1 var(--sans);font-variant-numeric:tabular-nums}
+.atlas-stats span{color:#42625b;font:600 clamp(10px,.8vw,13px)/1.4 var(--mono);text-transform:uppercase}
+.atlas-map{position:relative;align-self:center;height:min(815px,91svh,60vw);min-height:460px;min-width:0}
+#earth{position:absolute;width:100%;height:100%;inset:0}
+.map-inset{position:absolute;bottom:7%;right:7%;width:clamp(102px,11vw,200px);aspect-ratio:4/5;padding:6px;transform:rotate(7deg);background:var(--paper);box-shadow:0 14px 28px #102c2b33,0 2px 8px #102c2b22}
+.map-inset img{height:100%;object-fit:cover}
+#requestForm{scroll-margin-top:14px}
+@media (hover:hover) and (pointer:fine){.atlas-ticket select:hover{color:#307b71}}
+@media (min-width:901px) and (max-width:1075px){.desktop-nav{gap:14px}.desktop-nav .route-link{display:none}}
+@media (max-width:760px){
+  .atlas{grid-template-columns:1fr;min-height:0;padding:38px 0 44px}
+  .atlas-copy{display:contents}
+  .atlas h2{max-width:none;padding:0 5vw;margin:0;font-size:clamp(34px,11vw,66px)}
+  .atlas-map{order:1;height:clamp(254px,75vw,400px);min-height:0;margin:6px 0 12px}
+  .map-inset{width:clamp(65px,18vw,108px);right:4%;bottom:2%;padding:4px}
+  .atlas-ticket,.atlas-stats,#routeApply{order:2;margin-inline:5vw}
+  .atlas-ticket label{display:grid;grid-template-columns:65px 1fr;align-items:center;padding:6px 0}
+  .atlas-ticket label:after{bottom:26px;width:8px;height:8px}
+  .atlas-ticket select{min-width:0;font-size:clamp(17px,4.6vw,23px);padding-right:22px}
+  .atlas-stats{justify-content:space-between;margin-block:21px}
+  .atlas-stats span{text-align:right}
+  .atlas-stats output{font-size:clamp(29px,8.5vw,46px)}
+}

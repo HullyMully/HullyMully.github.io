@@ -8,6 +8,33 @@ const navigation = document.querySelector('.main-nav');
 const menu = document.querySelector('.menu-toggle');
 const header = document.querySelector('.site-header');
 
+// A single world-space model: the reveal exposes the pipe wall and flow
+// without moving the joint. Explicit choices override scroll until reload.
+const pipeMode = hero.querySelector('.pipe-mode');
+const sectionView = pipeMode.querySelector('[value="inner"]');
+let manualView = false;
+function showFlow(open) {
+  hero.classList.toggle('show-flow', open);
+  pipeMode.querySelector(open ? '[value="inner"]' : '[value="outer"]').checked = true;
+}
+function openSectionView() {
+  if (location.hash !== '#xray') return;
+  manualView = true;
+  showFlow(true);
+}
+pipeMode.hidden = false;
+pipeMode.addEventListener('change', () => {
+  manualView = true;
+  showFlow(sectionView.checked);
+});
+window.addEventListener('hashchange', openSectionView);
+openSectionView();
+if ('IntersectionObserver' in window) {
+  new IntersectionObserver(([entry]) => hero.classList.toggle('in-viewport', entry.isIntersecting)).observe(hero);
+} else {
+  hero.classList.add('in-viewport');
+}
+
 function setMenu(open) {
   navigation.classList.toggle('is-open', open);
   menu.setAttribute('aria-expanded', String(open));
@@ -149,6 +176,52 @@ let lastDrawing = '';
 let renderingWidth = 0;
 let renderingHeight = 0;
 let sceneTransition;
+const zoomButton = explorer.querySelector('.zoom-tool');
+let magnification = 1;
+let zoomAnimation = 0;
+
+// The preview follows the tool, rather than enlarging a static centre crop.
+function toolPosition(scene, progress) {
+  const end = (t, reverse = false) => trace(reverse ? [...scene.points].reverse() : scene.points, clamp(t)).at(-1);
+  switch (activeMethod) {
+    case 'burst':
+      return progress < .28 ? end(progress / .28, true) : end((progress - .28) / .72);
+    case 'bypass':
+      if (progress < .33) return [248, 110];
+      if (progress < .67) return end((progress - .33) / .34);
+      return [500, 217];
+    default:
+      if (progress < .36) return end(progress / .36);
+      if (progress < .68) return end((progress - .36) / .32, true);
+      return end((progress - .68) / .32, true);
+  }
+}
+
+function setCloseup(on, instant = false) {
+  cancelAnimationFrame(zoomAnimation);
+  zoomButton.setAttribute('aria-pressed', String(on));
+  zoomButton.querySelector('span').textContent = on ? 'Общий план' : 'Крупный план';
+  const from = magnification;
+  const to = on ? 2.85 : 1;
+  const start = performance.now();
+  function frame(now) {
+    const t = instant || reducedMotion.matches ? 1 : clamp((now - start) / 340);
+    magnification = from + (to - from) * (1 - (1 - t) ** 3);
+    drawGround(Number(range.value) / 100);
+    if (t < 1) zoomAnimation = requestAnimationFrame(frame);
+  }
+  frame(start);
+}
+
+zoomButton.addEventListener('click', event => {
+  const zoomIn = zoomButton.getAttribute('aria-pressed') !== 'true';
+  manualStage = true;
+  if (zoomIn && (Number(range.value) >= 98 || Number(range.value) <= 2)) {
+    range.value = { drill: 53, burst: 63, bypass: 49 }[activeMethod];
+    queueRender();
+  }
+  setCloseup(zoomIn, event.detail === 0);
+});
 
 function path(points, color, width, dash = []) {
   ctx.beginPath();
@@ -398,13 +471,19 @@ function drawBypass(scene, stage) {
 }
 
 function drawGround(stage) {
-  const key = [activeMethod, stage, renderingWidth, renderingHeight].join(':');
+  const key = [activeMethod, stage, renderingWidth, renderingHeight, magnification].join(':');
   if (key === lastDrawing) return;
   lastDrawing = key;
   ctx.setTransform(canvas.width / 1000, 0, 0, canvas.height / 400, 0, 0);
   ctx.clearRect(0, 0, 1000, 400);
   const scene = diagram[activeMethod];
 
+  if (magnification > 1) {
+    const [x, y] = toolPosition(scene, stage);
+    const edge = (pos, size) => Math.min(size * (magnification - 1), Math.max(0, pos * magnification - size / 2));
+    ctx.translate(-edge(x, 1000), -edge(y, 400));
+    ctx.scale(magnification, magnification);
+  }
   const sky = ctx.createLinearGradient(0, 0, 0, 156);
   sky.addColorStop(0, '#0c1822');
   sky.addColorStop(1, scene.sky);
@@ -460,6 +539,10 @@ function renderScroll() {
   const heroBounds = hero.getBoundingClientRect();
   if (!reducedMotion.matches && heroBounds.bottom > 0) {
     const progress = clamp(-heroBounds.top / heroBounds.height);
+    if (!manualView && !pipeMode.contains(document.activeElement)) {
+      if (progress > .18 && !sectionView.checked) showFlow(true);
+      else if (progress < .08 && sectionView.checked) showFlow(false);
+    }
     for (const layer of depthLayers) {
       const multiplier = mobile.matches ? .48 : 1;
       layer.style.setProperty('--offset', `${(progress * Number(layer.dataset.depth) * multiplier).toFixed(2)}px`);
@@ -500,6 +583,7 @@ function setMethod(method) {
   explorer.dataset.method = method;
   referenceLabel.textContent = diagram[method].reference;
   for (const note of notes) note.setAttribute('aria-hidden', String(note.dataset.note !== method));
+  if (changed && zoomButton.getAttribute('aria-pressed') === 'true') range.value = { drill: 53, burst: 63, bypass: 49 }[method];
   if (changed && !reducedMotion.matches && canvas.animate) {
     sceneTransition?.cancel();
     sceneTransition = canvas.animate({ opacity: [.36,1] }, { duration: 340, easing: 'ease-out' });
@@ -509,7 +593,7 @@ function setMethod(method) {
 
 if (ctx) {
   explorer.classList.add('is-ready');
-  document.querySelector('[data-tech-intro]').textContent = 'Выберите технологию и передвиньте ползунок, чтобы увидеть, как проходят работы.';
+  document.querySelector('[data-tech-intro]').textContent = 'Выберите технологию. На крупном плане камера следует за инструментом, пока вы двигаете ползунок.';
   controls.hidden = false;
   range.closest('.ground-controls').hidden = false;
   const checked = controls.querySelector(':checked');

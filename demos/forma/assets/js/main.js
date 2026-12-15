@@ -165,6 +165,59 @@
   dialog?.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
   document.addEventListener('keydown',e=>{if(!dialog?.open)return;if(e.key==='ArrowRight')moveViewer(1);if(e.key==='ArrowLeft')moveViewer(-1)});
 
+
+  // Let the visitor compare one room, preserving their own brief on each change.
+  const lighting = document.querySelector('#light');
+  if (lighting) {
+    const range = lighting.querySelector('#light-range');
+    const choices = [...lighting.querySelectorAll('[data-light]')];
+    const sunset = lighting.querySelector('.light-sunset');
+    const night = lighting.querySelector('.light-night');
+    const bounce = lighting.querySelector('.light-bounce');
+    const paragraph = lighting.querySelector('.lighting-copy');
+    const brief = lighting.querySelector('[data-light-brief]');
+    const notes = [
+      ['Днём свет из сада проявляет рисунок ореха и фактуру известняка.', 'дневной свет из панорамного окна'],
+      ['На закате тени от оконных рам ложатся на диван. Светлее всего у кресла.', 'тёплый свет на закате'],
+      ['Вечером торшер освещает кресло и край дивана. Остальная комната остаётся в полутени.', 'вечерний свет с торшером у кресла']
+    ];
+    let current = -1;
+    const setLight = (direct) => {
+      const t = range.valueAsNumber / 100;
+      const mode = Math.round(t * 2);
+      lighting.classList.toggle('is-direct',direct);
+      range.style.setProperty('--level',range.value + '%');
+      sunset.style.opacity = String(1 - Math.abs(2*t - 1));
+      night.style.opacity = String(Math.max(0, 2*t - 1));
+      bounce.style.opacity = String(Math.max(0, (t-.6)/.4));
+      range.setAttribute('aria-valuetext',choices[mode].textContent + ', ' + range.value + '% шкалы');
+      if (mode === current) return;
+      current = mode;
+      choices.forEach((button,i) => button.setAttribute('aria-pressed',String(i === mode)));
+      paragraph.textContent = notes[mode][0];
+    };
+    range.addEventListener('input', () => setLight(true));
+    choices.forEach(button => button.addEventListener('click', event => {
+      range.value = button.dataset.light;
+      setLight(event.detail === 0);
+    }));
+    let previous = '';
+    brief.addEventListener('click', () => {
+      const description = document.querySelector('#brief-form textarea');
+      const line = 'Хочу обсудить ' + notes[current][1] + ', как в примере с гостиной.';
+      const lines = description.value.split('\n').filter(s => !previous || s !== previous);
+      if (!lines.includes(line)) {
+        const original = lines.join('\n');
+        description.value = original + (original && !original.endsWith('\n') ? '\n' : '') + line;
+      }
+      previous = line;
+      document.querySelector('#brief-form .form-output').hidden = true;
+      document.querySelector('#brief-form .form-state').textContent = 'Сценарий света добавлен в описание задачи.';
+    });
+    lighting.querySelector('.lighting-console').hidden = false;
+    brief.hidden = false;
+    setLight(true);
+  }
   const form=document.querySelector('#brief-form');
   form?.addEventListener('submit',async e=>{
     e.preventDefault();

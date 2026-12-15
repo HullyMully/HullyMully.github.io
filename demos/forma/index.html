@@ -5,16 +5,16 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1" name="viewport"/>
 <meta content="#151112" name="theme-color"/>
-<meta content="Архитектурное бюро: типографика, галереи, аккордеон услуг и локальный бриф." name="description"/>
+<meta content="Архитектурное бюро «Форма». Дома, интерьеры и световые сценарии от дня до вечера." name="description"/>
 <meta content="website" property="og:type"/>
 <meta content="Форма — Архитектурно-дизайнерское бюро" property="og:title"/>
-<meta content="Архитектурное бюро: типографика, галереи, аккордеон услуг и локальный бриф." property="og:description"/>
+<meta content="Архитектурное бюро «Форма». Дома, интерьеры и световые сценарии от дня до вечера." property="og:description"/>
 <title>Форма — Архитектурно-дизайнерское бюро</title>
 <link href="assets/fonts/fonts.css" rel="stylesheet"/>
 <link as="image" href="assets/img/hero-architecture.webp" media="(min-width: 641px)" rel="preload"/><link as="image" href="assets/img/hero-architecture-mobile.webp" media="(max-width: 640px)" rel="preload"/>
 <link href="assets/img/favicon.svg" rel="icon" type="image/svg+xml"/>
-<link href="assets/css/styles.css" rel="stylesheet"/>
-<script>document.documentElement.classList.add('nav-js')</script><script defer="" src="assets/js/main.js"></script>
+<link href="assets/css/styles.css?v=light1" rel="stylesheet"/>
+<script>document.documentElement.classList.add('nav-js')</script><script defer="" src="assets/js/main.js?v=light1"></script>
 <meta content="noindex, nofollow" name="robots"/></head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержимому</a>
@@ -23,7 +23,7 @@
 <a aria-label="Форма — на главную" class="brand" href="#home"><img alt="Форма — архитектура и дизайн" class="sample-brand-image" height="67" src="assets/img/studio-wordmark.svg" width="225"/></a>
 <button aria-controls="main-nav" aria-expanded="false" aria-label="Открыть меню" class="menu-toggle" type="button"><span></span><span></span></button>
 <nav aria-label="Навигация по сайту" class="nav" id="main-nav">
-<a href="#approach">Подход</a>
+<a href="#light">Свет</a>
 <a href="#works">Направления</a>
 <a href="#services">Услуги</a>
 <a href="#studio">Бюро</a>
@@ -40,25 +40,39 @@
 <div aria-hidden="true" class="hero-media" data-parallax="0.13"><picture><source media="(max-width: 640px)" srcset="assets/img/hero-architecture-mobile.webp" type="image/webp"/><img alt="" fetchpriority="high" height="941" sizes="(max-width: 640px) 100vw, 72vw" src="assets/img/hero-architecture.webp" srcset="assets/img/hero-architecture-sm.webp 720w, assets/img/hero-architecture.webp 1672w" width="1672"/></picture></div>
 <h1 aria-label="FORMA STUDIO" class="hero-title shell" id="hero-title"><span class="hero-title-arde" data-hero-word="">FORMA</span><span class="hero-title-house" data-hero-word="">STUDIO</span></h1>
 <div class="hero-foot shell">
-<p>Создаём архитектуру<br/>и пространства, в которых<br/>продумано главное.</p>
-<a class="hero-scroll" href="#contacts"><span aria-hidden="true" class="scroll-rule"></span><span>Обсудить проект</span></a>
+<p>Проектируем дома, квартиры<br/>и общественные пространства.</p>
+<a class="hero-scroll" href="#light"><span aria-hidden="true" class="scroll-rule"></span><span>Поменять освещение</span></a>
 </div>
-<div class="hero-image-note micro">Концептуальная визуализация архитектуры</div>
+
 </section>
-<section aria-label="Философия бюро" class="manifest shell section-space" id="approach">
-<div class="section-meta" data-reveal=""><span class="micro">Философия Форма</span><span class="micro">Пространство начинается с идеи</span></div>
-<div class="manifest-grid">
-<p class="manifest-intro micro" data-reveal="">Не просто проект.<br/>Цельное решение.</p>
-<h2 data-reveal="">Мы ищем не эффект.<br/><em>Мы ищем</em><br/><span>точную форму.</span></h2>
-<p class="manifest-copy" data-reveal="">От первой планировочной идеи до авторского сопровождения — соединяем архитектуру, интерьер и детали в единую систему. Берём на себя координацию решений, чтобы проект оставался цельным на каждом этапе.</p>
-</div>
+<section class="lighting shell" id="light" aria-labelledby="light-title">
+  <h2 id="light-title">Одна гостиная. <em>Разный свет.</em></h2>
+  <div class="lighting-crop">
+    <div class="lighting-scene">
+      <img src="assets/img/portfolio-walnut-lounge-1536.webp" srcset="assets/img/portfolio-walnut-lounge-640.webp 640w, assets/img/portfolio-walnut-lounge-960.webp 960w, assets/img/portfolio-walnut-lounge-1536.webp 1536w" sizes="(max-width: 760px) 135vw, 90vw" loading="lazy" decoding="async" width="1536" height="1024" alt="Гостиная со стеллажами из ореха, стенами из известняка и торшером у окна"/>
+      <div class="light-sunset" aria-hidden="true"></div>
+      <div class="light-night" aria-hidden="true"></div>
+      <div class="light-bounce" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="lighting-console" hidden>
+    <div class="lighting-control">
+      <input id="light-range" aria-label="Время суток в гостиной" aria-valuetext="День" type="range" min="0" max="100" step="1" value="0"/>
+      <div class="lighting-choices" role="group" aria-label="Сценарии освещения">
+        <button type="button" data-light="0" aria-pressed="true">День</button>
+        <button type="button" data-light="50" aria-pressed="false">Закат</button>
+        <button type="button" data-light="100" aria-pressed="false">Вечер</button>
+      </div>
+    </div>
+    <p class="lighting-copy" aria-live="polite">Днём свет из сада проявляет рисунок ореха и фактуру известняка.</p>
+  </div>
+  <a class="lighting-brief" href="#contacts" data-light-brief hidden>Обсудить этот свет</a>
 </section>
 <section aria-label="Архитектура и свет" class="aperture" id="aperture">
 <div class="aperture-sticky">
 <div class="aperture-frame" id="aperture-frame"><picture><source media="(max-width: 640px)" srcset="assets/img/aperture-architecture-mobile.webp" type="image/webp"/><img alt="Концептуальная визуализация современной архитектуры с вечерним освещением" decoding="async" height="941" loading="lazy" sizes="100vw" src="assets/img/aperture-architecture.webp" srcset="assets/img/aperture-architecture-sm.webp 720w, assets/img/aperture-architecture.webp 1040w" width="1672"/></picture></div>
 <div class="aperture-caption shell">
-<span class="micro">Форма / Свет / Пространство</span>
-<span class="micro">Архитектура раскрывается постепенно</span>
+<span class="micro">Загородный дом в сумерках</span>
 </div>
 <div aria-hidden="true" class="aperture-rule"><span></span></div>
 </div>
@@ -67,7 +81,7 @@
 <div class="works-heading" data-reveal="">
 <div class="eyebrow"><span aria-hidden="true" class="tiny-square"></span> Наши направления</div>
 <h2>Форма, <em>свет</em><br/>и контекст</h2>
-<p>Возможности бюро — от архитектурной концепции до среды, в которой раскрываются привычные сценарии жизни.</p>
+<p>Начинаем с планировки. Затем подбираем материалы, расставляем мебель и проверяем, как меняется свет в течение дня.</p>
 </div>
 <div aria-label="Направления бюро" class="reveal-list" id="work-gallery">
 <article class="reveal-item work-card" data-category="architecture">

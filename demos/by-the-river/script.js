@@ -336,3 +336,75 @@ queueScrollEffects();
     layouts.forEach(layout => layout.classList.remove('menu-sheen'));
   });
 })();
+
+// A draggable sun on a quadratic arc. Native radios keep touch, focus and arrow keys.
+const dayDial = document.querySelector('.day-dial');
+if (dayDial) {
+  const section = dayDial.closest('.river-day');
+  const shots = [...section.querySelectorAll('.day-shot')];
+  const options = [...dayDial.querySelectorAll('input')];
+  const orb = dayDial.querySelector('.day-orb');
+  const plan = section.querySelector('.day-plan');
+  const link = plan.querySelector('a');
+  const title = plan.querySelector('.home-tag');
+  let active = 0;
+  let flight = null;
+  let pointer = null;
+  const point = x => 'translate(' + 100*x + '%, ' + (1 + 90*(2*x-1)**2) + '%)';
+
+  function choose(i, instant = false) {
+    if (i === active) return;
+    const input = options[i];
+    const info = input.parentElement.dataset;
+    const x = (i + .5)/options.length;
+    const still = instant || reduced.matches || !orb.animate;
+    section.classList.toggle('no-tween', still);
+    if (!still) {
+      const current = orb.getBoundingClientRect();
+      const bounds = dayDial.getBoundingClientRect();
+      const start = (current.left - bounds.left) / bounds.width;
+      const path = Array.from({length: 21}, (_,step) => ({transform:point(start + (x-start)*step/20)}));
+      flight?.cancel();
+      flight = orb.animate(path, {duration:550, easing:'cubic-bezier(.16,1,.3,1)'});
+      title.getAnimations?.().forEach(a => a.cancel());
+      title.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],
+        {duration:420,easing:'cubic-bezier(.16,1,.3,1)'});
+    } else flight?.cancel();
+    orb.style.transform = point(x);
+    orb.classList.toggle('night', input.value === 'night');
+    shots[active].classList.remove('is-current');
+    shots[i].classList.add('is-current');
+    if (!input.checked) input.checked = true;
+    title.textContent = info.title;
+    link.textContent = info.cta;
+    link.href = info.link;
+    active = i;
+  }
+
+  options.forEach((radio,i) => {
+    radio.addEventListener('change', () => choose(i, radio.matches(':focus-visible')));
+  });
+  dayDial.hidden = false;
+  choose(Math.max(0,options.findIndex(input => input.checked)), true);
+  dayDial.addEventListener('pointerdown', e => {
+    if (!e.isPrimary || e.button !== 0) return;
+    pointer = {id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
+  });
+  dayDial.addEventListener('pointermove', e => {
+    if (!pointer || e.pointerId !== pointer.id) return;
+    if (!pointer.drag) {
+      const dx = Math.abs(e.clientX - pointer.x);
+      if (dx < 8 || dx < Math.abs(e.clientY - pointer.y)) return;
+      pointer.drag = true;
+      dayDial.setPointerCapture(e.pointerId);
+    }
+    const bounds = dayDial.getBoundingClientRect();
+    const i = Math.floor(clamp01((e.clientX - bounds.left)/bounds.width)*options.length);
+    choose(Math.min(options.length-1, i));
+  });
+  function release(e) {
+    if (e.pointerId === pointer?.id) pointer = null;
+  }
+  window.addEventListener('pointercancel', release);
+  window.addEventListener('pointerup', release);
+}

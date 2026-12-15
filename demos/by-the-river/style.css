@@ -192,3 +192,130 @@
 }
 
 .menu-panel h2 { font-size: clamp(1.6rem, 3vw, 3rem); }
+
+/* The first screen is a sundial, with shortcuts to each part of the venue. */
+.river-day {
+  --arc: clamp(52px, 9svh, 92px);
+  display: grid;
+  grid-template-rows: 1fr auto;
+  min-height: calc(100svh - 78px);
+  align-items: center;
+  justify-items: center;
+}
+.river-day .day-shot {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  width: 100%; height: 100%;
+  opacity: 0;
+  transition: opacity .65s var(--ease), transform 1.3s var(--ease);
+  transform: scale(1.075);
+}
+.river-day .day-shot.is-current { opacity: 1; transform: scale(1); }
+.river-day .day-shot:nth-child(3) { filter: brightness(.84) sepia(.18); }
+.river-day .day-shot:nth-child(4) { filter: brightness(.65) saturate(.76); }
+.river-day .shade {
+  background: linear-gradient(0deg,#071d19ed 0%,#102b247a 30%,#06171117 86%),
+              radial-gradient(ellipse at 50% 40%,#101d18a8, #0d1d1830 65%);
+}
+.river-day .shade::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(110deg, #401a00a1 0%, #17143277 54%, #072347dc 100%);
+  opacity: 0; transition: opacity .65s var(--ease);
+}
+.river-day:has(.day-orb.night) .shade::after { opacity: 1; }
+.river-day .home-copy {
+  margin: 0; width: 100%; padding: 64px 14px 50px;
+  min-width: 0; text-align: center;
+}
+.river-day .home-copy .eyebrow {
+  margin: 0 auto 18px; font-size: clamp(10px,1vw,12px);
+  color: #fff3da; text-shadow: 0 1px 5px #0e1e17;
+}
+.river-day .home-copy h1 { font-size: clamp(76px,min(22vw,25svh),270px); line-height: .96; }
+.river-day .home-tag {
+  margin: 18px auto 24px;
+  font-size: clamp(22px,3.2vw,48px);
+  line-height: 1.18;
+  text-wrap: balance;
+}
+.river-day .day-plan .button {
+  background: var(--paper); border-color: var(--paper); min-width: 205px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .river-day .day-plan .button:hover { background: var(--gold); border-color: var(--gold); }
+}
+.day-dial {
+  position: relative; z-index: 3;
+  width: min(94%, 1080px); height: calc(var(--arc) + 52px);
+  margin: 0 0 max(18px,env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none;
+  color: var(--paper); cursor: grab;
+}
+.day-arc {
+  position: absolute; width: 100%; height: var(--arc);
+  opacity: .63; color: #ffdfad; pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
+}
+.day-dial label {
+  --node-y: calc(var(--arc) * .06625);
+  position: relative; cursor: pointer; min-width: 0; text-align: center;
+}
+.day-dial label:first-of-type, .day-dial label:last-of-type { --node-y: calc(var(--arc) * .51625); }
+.day-dial input {
+  position: absolute; top: -20px; left: 0; margin: 0;
+  width: 100%; height: calc(100% + 20px);
+  cursor: pointer; opacity: 0;
+}
+.day-dial label::before {
+  content: ""; position: absolute; top: var(--node-y); left: 50%;
+  border-radius: 50%; width: 9px; height: 9px;
+  background: var(--paper); box-shadow: 0 0 0 4px #0d241d7a;
+  transform: translate(-50%,-50%); transition: opacity .25s, transform .35s var(--ease);
+}
+.day-dial label:has(:checked)::before { opacity: 0; }
+.day-dial label span {
+  position: absolute; top: calc(var(--node-y) + 27px); left: 50%;
+  transform: translateX(-50%); pointer-events: none; padding: 2px 6px;
+  font-size: clamp(14px, 1.4vw, 18px); transition: color .25s;
+}
+.day-dial input:focus-visible + span { outline: 2px solid currentColor; outline-offset: 3px; }
+.day-dial input:checked + span { color: #ffdb9d; }
+@media (hover: hover) and (pointer: fine) {
+  .day-dial label:hover::before { transform: translate(-50%,-50%) scale(1.45); }
+  .day-dial label:hover span { color: #ffdb9d; }
+}
+.day-orb {
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: var(--arc);
+  pointer-events: none; color: #ffdd9e;
+  transform: translate(12.5%,51.625%);
+}
+.day-orb svg {
+  display:block; width: 44px; height: 44px; margin: -22px;
+  filter: drop-shadow(0 0 7px #ffae428c);
+}
+.day-sun,.day-moon { transition: opacity .35s var(--ease), transform .65s var(--ease); }
+.day-moon, .day-orb.night .day-sun { opacity: 0; transform: rotate(65deg); }
+.day-orb.night .day-moon { opacity: 1; transform: none; }
+.river-day.no-tween * { transition: none !important; }
+@media (max-width: 960px) {
+  .river-day { min-height: calc(100svh - 68px); }
+  .river-day .home-copy { padding-top: 85px; }
+}
+@media (max-width: 640px) {
+  .river-day .home-copy h1 { font-size: 27vw; }
+  .river-day .home-tag { font-size: clamp(22px, 6.5vw,36px); margin-block: 14px 22px; }
+  .day-dial { width: 100%; margin-bottom: max(10px,env(safe-area-inset-bottom)); }
+  .river-day .day-shot:first-child { object-position: 76% center; }
+  .river-day .day-shot:nth-child(2) { object-position: 62% center; }
+  .river-day .day-shot:nth-child(3) { object-position: 32% center; }
+  .river-day .day-shot:nth-child(4) { object-position: 68% center; }
+}
+@media (max-height: 590px) {
+  .river-day .home-copy { padding-block: 24px 36px; }
+  .river-day .home-copy h1 { font-size: min(25vw, 22svh); }
+  .river-day .home-tag, .river-day .home-copy .eyebrow { margin-block: 6px 12px; }
+  .day-dial { margin-bottom: 4px; }
+}
