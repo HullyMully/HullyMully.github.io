@@ -402,3 +402,52 @@ h1 em, h2 em { color: var(--blue); font-style: normal; }
 #job-hint { max-width:370px; margin-top:20px; color:#96dcfa; }
 #job-hint::before { display:block; content:""; width:40px; height:2px; margin-bottom:13px; background:var(--blue); }
 @media(max-width:850px) { #job-hint { margin-top:13px; font-size:14px; } #job-hint::before { display:none; } }
+
+/* Inspector framing follows the operated valve; flow remains visible in both shots. */
+.net-window { position:relative; isolation:isolate; overflow:hidden; width:min(100%,100svh,1060px); margin:0 auto 15px; }
+.net .net-scene { display:block; width:100%; margin:0; transform-origin:50% 50%; transition:transform .78s cubic-bezier(.2,.66,.3,1); }
+.net-close .net-scene { transform:translate(-1%,-16%) scale(1.48); }
+.net-close[data-closed="high"] .net-scene { transform:translate(-1%,-14%) scale(1.5); }
+.net-close[data-closed="low"] .net-scene { transform:translate(1%,-22%) scale(1.5); }
+.net-pipe[data-branch] { cursor:pointer; }
+.net-sight { transform-origin:0 -32px; transition:transform .55s cubic-bezier(.2,.66,.3,1), opacity .32s; }
+.net[data-closed="high"] .net-high .net-sight,.net[data-closed="low"] .net-low .net-sight { transform:scale(.88) rotate(90deg); }
+.net[data-closed="high"] .net-low .net-stream,.net[data-closed="low"] .net-high .net-stream { stroke:#44d7fa; }
+.net-surge path { opacity:0; stroke:#fff; stroke-width:8; stroke-dasharray:12 110; }
+.net .net-camera { position:absolute; top:4%; left:50%; transform:translateX(-50%); display:inline-flex; align-items:center; gap:9px; color:#d5f6ff; border:1px solid #446475; background:#0d202ce8; min-height:44px; padding:0 12px; cursor:pointer; white-space:nowrap; }
+.net .net-camera span { min-height:0; padding:0; font-size:14px; }
+.net-camera::before { content:''; width:15px; height:15px; border:1.5px solid currentColor; clip-path:polygon(0 0,38% 0,38% 22%,62% 22%,62% 0,100% 0,100% 38%,78% 38%,78% 62%,100% 62%,100% 100%,62% 100%,62% 78%,38% 78%,38% 100%,0 100%,0 62%,22% 62%,22% 38%,0 38%); }
+.net-close .net-camera::before { transform:scale(.73); }
+.net-footer { display:flex; align-items:center; justify-content:space-between; max-width:740px; margin:auto; gap:14px; text-align:left; }
+.net .net-report { min-height:0; }
+.net-request { display:inline-flex; align-items:center; color:var(--blue); text-decoration:underline; text-underline-offset:5px; font-weight:620; min-height:44px; white-space:nowrap; }
+@media(hover:hover) {
+ .net-pipe[data-branch]:hover .net-body { stroke:#7a96a7; }
+ .net-valve:hover .net-sight { transform:scale(1.1); }
+ .net .net-camera:hover { border-color:var(--blue); }
+ .net-request:hover { color:white; }
+}
+@media(min-width:701px) and (max-height:790px) {
+ .net-window { width:min(100%, clamp(440px, calc(190svh - 770px), 790px)); }
+}
+@media(max-width:700px) {
+ .net-window { width:100vw; margin:5px calc((100% - 100vw) / 2) 12px; padding-top:32px; }
+ .net .net-camera { top:0; border-color:transparent; color:var(--blue); background:var(--night); }
+ .net-footer { flex-direction:column; gap:4px; text-align:center; }
+ .net .net-report { min-height:3em; display:grid; place-items:center; text-wrap:balance; }
+ .net .net-area { stroke-width:75px; }
+ .net .net-hit { r:52px; }
+}
+.estimate .field-picks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; border:none; min-width:0; padding:0; margin:0; }
+.field-picks legend { color:#cee1ec; font-size:14px; margin-bottom:6px; padding:0; }
+.field-picks label { position:relative; }
+.field-picks input[type=radio] { position:absolute; inset:0; cursor:pointer; opacity:0; margin:0; width:100%; height:100%; }
+.field-picks span { display:grid; place-items:center; height:100%; padding:8px; text-align:center; min-height:46px; border:1px solid #415d6c; line-height:1.35; transition:color .2s,background .2s; }
+.field-picks input:checked+span { color:var(--night); background:var(--blue); border-color:var(--blue); font-weight:620; }
+.field-picks input:focus-visible+span { outline:2px solid white; outline-offset:1px; }
+.field-picks input:hover+span { border-color:var(--blue); }
+.estimate label.supply-check { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; }
+.estimate #keep-supply { width:20px; height:20px; accent-color:var(--blue); margin:0; }
+.estimate label:has(#length-m) { grid-column:1/-1; }
+@media(max-width:540px) { .estimate .field-picks { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(prefers-reduced-motion:reduce) { .net .net-scene,.net .net-sight,.field-picks span { transition:none; } }

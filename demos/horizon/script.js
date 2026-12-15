@@ -308,6 +308,14 @@
     if (fromAtlas || chosenOrigin) form.elements.departure.value = originCity.value;
     result.hidden = true;
   }
+  // Explicit choices on the globe also populate the request reached from
+  // the header; browsing postcards by itself does not change the draft.
+  originCity.addEventListener('change', () => useTrip(true));
+  landing.addEventListener('change', () => {
+    if (direction) return;
+    chosenOrigin = true;
+    useTrip(true);
+  });
   document.getElementById('routeApply').addEventListener('click', () => useTrip(true));
   wish.querySelector('button').addEventListener('click', () => {
     clearWish();

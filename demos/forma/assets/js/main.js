@@ -135,6 +135,24 @@
     status.textContent = '';
   }
   form.addEventListener('input', clearDraft);
+  const serviceField = form.elements.service;
+  const serviceNames = ['Консультация', 'Архитектура', 'Интерьер', 'Комплектация', 'Сопровождение'];
+  const servicePicks = Array.from(serviceField.options, (option,index) => {
+    const pick = document.createElement('button');
+    pick.type = 'button';
+    pick.textContent = serviceNames[index];
+    pick.setAttribute('aria-label',option.textContent);
+    pick.addEventListener('click', () => setService(option.value));
+    serviceField.parentElement.append(pick);
+    return pick;
+  });
+  function setService(value) {
+    serviceField.value = value;
+    servicePicks.forEach((pick,i) => pick.setAttribute('aria-pressed',String(i===serviceField.selectedIndex)));
+    clearDraft();
+  }
+  serviceField.hidden = true;
+  setService(serviceField.value);
   document.querySelectorAll('.service').forEach(item => {
     const button = item.querySelector('.service-trigger');
     const body = item.querySelector('.service-body');
@@ -150,7 +168,7 @@
     });
     item.querySelector('.service-add').addEventListener('click', () => {
       clearDraft();
-      form.elements.service.value = button.querySelector('span').textContent.trim();
+      setService(button.querySelector('span').textContent.trim());
     });
   });
   // Store each reference separately. Changing a swatch must never overwrite
@@ -227,7 +245,72 @@
       ['На закате тени от оконных рам ложатся на диван. Светлее всего у кресла.', 'тёплый свет на закате'],
       ['Вечером торшер освещает кресло и край дивана. Остальная комната остаётся в полутени.', 'вечерний свет с торшером у кресла']
     ];
-    let current = -1;
+    // A detail shot is independent from the dimmer: compare the same point
+    // under different light without the room moving on every slider tick.
+    const controls = lighting.querySelector('.room-controls');
+    const wide = controls.querySelector('.room-home');
+    const pins = [...controls.querySelectorAll('.room-pin')];
+    const scene = lighting.querySelector('.lighting-scene');
+    const views = ['стеллаж из ореха', 'диван и журнальный стол', 'торшер у кресла'];
+    let current = -1, point = -1;
+    const describe = () => {
+      paragraph.textContent = point < 0 ? notes[current][0] :
+        [ ['Свет из окна подчёркивает рисунок ореха на полках.', 'К вечеру тёмное дерево становится теплее, глубина полок заметнее.', 'Вечером стеллаж уходит в тень, на корешках книг остаётся отблеск торшера.'],
+          ['На светлой обивке хорошо видно плетение ткани.', 'На закате длинные тени пересекают диван и стол.', 'Свет торшера ложится на край дивана, центр комнаты остаётся в полутени.'],
+          ['Днём у кресла достаточно света из окна.', 'Бронзовый абажур отражает тёплый свет из сада.', 'Торшер освещает кресло и столик рядом. Абажур скрывает лампу от глаз.']
+        ][point][current];
+    };
+    function frame(index) {
+      // Reuse the same buttons as both pins and a shot strip: focus stays
+      // put, even if a visitor quickly changes shots with the arrow keys.
+      const old = pins.map(pin => pin.getBoundingClientRect());
+      point = index;
+      controls.classList.toggle('is-closer',index >= 0);
+      scene.dataset.view = pins[index]?.dataset.view || 'wide';
+      wide.hidden = index < 0;
+      wide.setAttribute('aria-pressed',String(index < 0));
+      pins.forEach((pin,i) => {
+        pin.setAttribute('aria-pressed',String(i===index));
+        pin.getAnimations?.().forEach(motion => motion.cancel());
+      });
+      const next = pins.map(pin => pin.getBoundingClientRect());
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        pins.forEach((pin,i) => {
+          const dx=old[i].left-next[i].left, dy=old[i].top-next[i].top;
+          if (!(dx || dy) || !pin.animate) return;
+          pin.animate([{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],
+            {duration:640,easing:'cubic-bezier(.22,1,.36,1)'});
+        });
+      }
+      if (point >= 0) {
+        range.value = String(point*50);
+        setLight(false);
+      }
+      describe();
+    }
+    function overview() {
+      const previous = pins[point];
+      frame(-1);
+      previous?.focus({preventScroll:true});
+    }
+    wide.addEventListener('click',overview);
+    pins.forEach((button,index) => button.addEventListener('click',() => {
+      if (index === point) overview();
+      else frame(index);
+    }));
+    controls.addEventListener('keydown',e => {
+      if (e.key === 'Escape' && point >= 0) {
+        e.preventDefault();
+        overview();
+      } else if (['ArrowLeft','ArrowRight'].includes(e.key)) {
+        e.preventDefault();
+        const step = e.key === 'ArrowLeft' ? -1 : 1;
+        const next = (pins.indexOf(e.target)+step+pins.length)%pins.length;
+        frame(next);
+        pins[next].focus({preventScroll:true});
+      }
+    });
+    controls.hidden = false;
     const setLight = (direct) => {
       const t = range.valueAsNumber / 100;
       const mode = Math.round(t * 2);
@@ -240,7 +323,7 @@
       if (mode === current) return;
       current = mode;
       choices.forEach((button,i) => button.setAttribute('aria-pressed',String(i === mode)));
-      paragraph.textContent = notes[mode][0];
+      describe();
     };
     range.addEventListener('input', () => setLight(true));
     choices.forEach(button => button.addEventListener('click', event => {
@@ -249,10 +332,10 @@
     }));
     brief.addEventListener('click', () => {
       form.dispatchEvent(new CustomEvent('brief:light', { detail:{
-        title:'Свет: ' + choices[current].textContent.toLowerCase(),
+        title:'Свет: ' + choices[current].textContent.toLowerCase() + (point < 0 ? '' : ' · ' + pins[point].textContent.toLowerCase()),
         src:'assets/img/portfolio-walnut-lounge-640.webp',
         mode: String(current),
-        line:'Свет: ' + notes[current][1] + '.'
+        line:'Свет: ' + notes[current][1] + '.' + (point < 0 ? '' : ' Деталь интерьера: ' + views[point] + '.')
       }}));
     });
     lighting.querySelector('.lighting-console').hidden = false;

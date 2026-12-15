@@ -163,7 +163,15 @@
   const output=$('#brief-output');
   const copyButton=$('#copy-brief');
   if(form){
-    const svc=new URLSearchParams(location.search).get('service');
+    const params = new URLSearchParams(location.search);
+    const svc = params.get('service');
+    const shot = params.get('shot'), trick = params.get('trick'), frame = Number(params.get('frame'));
+    const shots = {wide:'общий план', face:'крупный план шлема', shoes:'крупный план кед'};
+    const tricks = {jump:'прыжок', flip:'сальто', dash:'рывок'};
+    if (svc === 'animation' && Object.hasOwn(shots, shot) && Object.hasOwn(tricks, trick) &&
+        Number.isInteger(frame) && frame >= 1 && frame <= 48 && !form.elements.message.value) {
+      form.elements.message.value = 'Мне нравится ' + tricks[trick] + ' лисёнка: ' + shots[shot] + ', кадр ' + frame + ' из 48.';
+    }
     const map={animation:'Анимация',ai:'Рекламный ролик с ИИ',learning:'Обучение ИИ'};
     if(Object.hasOwn(map, svc)){
       const input=$(`input[name="service"][value="${map[svc]}"]`,form);

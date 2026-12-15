@@ -633,11 +633,31 @@ queueRender();
     high: 'Верхняя ветка закрыта. Вода идёт по нижней.',
     low: 'Нижняя ветка закрыта. Вода идёт по верхней.'
   };
-  const update = () => {
+  const camera = net.querySelector('.net-camera');
+  function frame(close) {
+    camera.querySelector('span').textContent = close ? 'Вся сеть' : 'Крупный план';
+    net.classList.toggle('net-close', close);
+  }
+  let signal;
+  function update() {
     const mode = net.querySelector(':checked').value;
     net.dataset.closed = mode;
     net.querySelector('.net-report').textContent = reports[mode];
-  };
+    frame(mode !== 'open');
+    signal?.cancel();
+    if (mode === 'open' || reducedMotion.matches) return;
+    const live = net.querySelector('[data-route="' + (mode === 'high' ? 'low' : 'high') + '"]');
+    if (live.animate) {
+      signal = live.animate([
+        { strokeDashoffset:12, opacity:0 },
+        { strokeDashoffset:0, opacity:1, offset:.12 },
+        { strokeDashoffset:-85, opacity:1, offset:.85 },
+        { strokeDashoffset:-100, opacity:0 }
+      ], {duration:1050, easing:'linear'});
+    }
+  }
+  camera.addEventListener('click', () => frame(!net.classList.contains('net-close')));
+  reducedMotion.addEventListener('change', () => { if (reducedMotion.matches) signal?.cancel(); });
   net.hidden = false;
   update();
   net.addEventListener('change', update);
@@ -660,6 +680,7 @@ queueRender();
   const pipe = request.querySelector('#pipe');
   const length = request.querySelector('#length-m');
   const note = request.querySelector('#conditions');
+  const keep = request.querySelector('#keep-supply');
   const draft = request.querySelector('#request-text');
   const status = request.querySelector('[role="status"]');
   const hint = status.textContent;
@@ -673,12 +694,15 @@ queueRender();
     excavation: 'Укажите размеры котлована и уровень грунтовых вод, если он известен.'
   };
   function preview() {
+    groups.forEach(sync => sync());
     tip.textContent = tips[job.value] || '';
     tip.hidden = !tip.textContent;
     const metres = length.validity.valid && length.value ? ' Длина трассы: ' + length.valueAsNumber.toLocaleString('ru-RU') + ' м.' : '';
     const conditions = note.value.trim() ? ' Условия: ' + note.value.trim() : '';
+    keep.closest('label').hidden = pipe.value !== 'Водоснабжение';
+    const continuity = keep.checked && pipe.value === 'Водоснабжение' ? ' На время работ важно сохранить подачу воды.' : '';
     draft.textContent = 'Здравствуйте! Прошу рассчитать работы. ' + pipe.value + '. Задача: ' +
-      job.selectedOptions[0].textContent.toLowerCase() + '.' + metres + conditions;
+      job.selectedOptions[0].textContent.toLowerCase() + '.' + metres + continuity + conditions;
     status.textContent = hint;
   }
   function syncChoice() {
@@ -690,7 +714,42 @@ queueRender();
     pick.addEventListener('click', syncChoice);
     controls.addEventListener('change', syncChoice);
   }
-  request.addEventListener('input', preview);
+  document.querySelector('.net-request').addEventListener('click', () => {
+    const zone = document.querySelector('#network').dataset.closed;
+    pipe.selectedIndex = 0;
+    job.value = zone === 'open' ? 'choice' : 'burst';
+    keep.checked = true;
+    preview();
+  });
+  // Expose all options inline while keeping one source of truth for the draft.
+  const groups = [job, pipe].map(select => {
+    const source = select.parentElement;
+    const group = document.createElement('fieldset');
+    group.className = 'wide field-picks';
+    const title = document.createElement('legend');
+    title.textContent = source.firstChild.textContent.trim();
+    group.append(title);
+    const picks = [...select.options].map(option => {
+      const label = document.createElement('label');
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = select.id + '-choice';
+      radio.value = option.value;
+      const title = document.createElement('span');
+      title.textContent = option.textContent;
+      label.append(radio,title);
+      group.append(label);
+      radio.addEventListener('change', () => {
+        select.value = radio.value;
+        preview();
+      });
+      return radio;
+    });
+    source.hidden = true;
+    source.after(group);
+    return () => picks.forEach(radio => { radio.checked = radio.value === select.value; });
+  });
+  request.addEventListener('input', event => { if (event.target.type !== 'radio') preview(); });
   request.addEventListener('submit', async event => {
     event.preventDefault();
     preview();

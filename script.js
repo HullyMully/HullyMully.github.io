@@ -77,7 +77,26 @@
   const narrow = matchMedia('(max-width:760px)');
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   const phone = 390, desktop = 1440;
-  let width, frame, scene, drag, raf, timer, alignFrame, originY;
+  const strip = [];
+  let width, frame, scene, drag, raf, timer, alignFrame, originY, current;
+  function selectShot(index, animate) {
+    const next = strip[index];
+    const previous = strip[current];
+    previous?.setAttribute('aria-pressed','false');
+    next.setAttribute('aria-pressed','true');
+    picker.style.setProperty('--shot', index);
+    picker.classList.toggle('sliding', animate && !still.matches);
+    if (animate && !still.matches && current !== undefined && screen.animate) {
+      // The direction matches the cut on the filmstrip. Only one demo is mounted.
+      const offset = index > current ? 22 : -22;
+      model.getAnimations().forEach(animation => animation.cancel());
+      model.animate([
+        {translate:offset+'px 0',opacity:.36},
+        {translate:'0px 0',opacity:1}
+      ],{duration:300,easing:'cubic-bezier(.16,.76,.22,1)'});
+    }
+    current = index;
+  }
   const symbol = document.querySelector('.orbit').cloneNode(true);
   symbol.removeAttribute('class');
   grip.append(symbol);
@@ -146,14 +165,16 @@
     screen.replaceChildren();
     stage.removeAttribute('data-ready');
   }
-  function mount(index) {
+  function mount(index, animate=false) {
     closeFrame();
     const sample = samples[index];
     const link = sample.querySelector('.work');
     const name = sample.querySelector('h3').textContent;
-    scene = sample.dataset.scene;
-    picker.value = index;
-    studio.dataset.preview = scene;
+    scene = sample.querySelector('.scene-link').hash.slice(1);
+    selectShot(index, animate);
+    get('.current-title').textContent = name;
+    // Keep saved projects keyed by their original IDs, even if the demo opens another section.
+    studio.dataset.preview = sample.dataset.scene;
     studio.dispatchEvent(new Event('projectchange'));
     get('.standalone').href = link.href;
     get('.hint').textContent = sample.querySelector('.detail p').dataset.hint;
@@ -193,7 +214,22 @@
     screen.append(iframe);
   }
   samples.forEach((sample,index) => {
-    picker.add(new Option(sample.querySelector('h3').textContent,index));
+    const shot = document.createElement('button');
+    const name = sample.querySelector('h3').textContent;
+    shot.type = 'button';
+    shot.setAttribute('aria-label', name);
+    shot.setAttribute('aria-pressed','false');
+    shot.title = name;
+    const image = new Image();
+    image.alt = '';
+    image.loading = 'lazy';
+    image.src = sample.querySelector('.frame img').src;
+    shot.append(image);
+    strip.push(shot);
+    picker.append(shot);
+    shot.addEventListener('click', event => {
+      if (current !== index) mount(index, event.detail > 0);
+    });
     const launch = sample.querySelector('.launch');
     launch.hidden = false;
     launch.addEventListener('click', e => {
@@ -204,7 +240,15 @@
       mount(index);
     });
   });
-  picker.addEventListener('change',()=>mount(+picker.value));
+  picker.addEventListener('keydown', e => {
+    const n = strip.indexOf(e.target);
+    if (n === -1) return;
+    const keys = {ArrowLeft:(n+strip.length-1)%strip.length, ArrowRight:(n+1)%strip.length, Home:0, End:strip.length-1};
+    if (!Object.hasOwn(keys, e.key)) return;
+    e.preventDefault();
+    // Arrow keys explore the thumbnails without needlessly loading every intermediate page.
+    strip[keys[e.key]].focus();
+  });
   presets.forEach(button=>button.addEventListener('click',e=>resize(+button.dataset.size,!!e.detail)));
   function dismiss() {
     if (studio.open) studio.close();
@@ -261,9 +305,9 @@
   const effects = {
     services: 'выбор услуг по зонам автомобиля',
     light: 'смена освещения в интерьере',
-    xray: 'труба в разрезе с движением потока',
-    day: 'переход от утра к ночи по дуге солнца',
-    motion: 'управление движением по монтажной шкале',
+    xray: 'интерактивная схема с переключением потока воды',
+    day: 'выбор столика по фотографии и плану зала',
+    motion: 'смена плана и управление движением по монтажной шкале',
     route: 'глобус с маршрутами перелётов'
   };
   const dock = document.querySelector('.picks');

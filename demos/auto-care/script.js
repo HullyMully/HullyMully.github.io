@@ -153,12 +153,61 @@ const priceRows = new Map([...document.querySelectorAll('#prices .price-entry')]
   [row.querySelector('h4').textContent.trim(), row]));
 categoryButtons.forEach(button => vehicle.add(new Option(button.textContent, button.dataset.category)));
 vehicle.parentElement.hidden = false;
+// A silhouette is always selectable, including at the narrowest phone width.
+const bodyProfiles = [
+  'M12 30L12 21L18 11Q28 9 42 11L54 21L66 24L68 30 M17 20L21 14H40L48 20Z M31 14V20',
+  'M4 30L5 22L17 20L27 12Q37 10 46 12L57 20L74 23L76 30 M22 20L29 14H44L52 20Z M36 14V20',
+  'M3 30L4 18L12 9L40 9Q47 9 59 19L73 22L76 30 M10 18L15 12H41L53 18Z M24 12V18 M37 12V18',
+  'M3 30V10L6 7H45L54 18L73 20L76 30 M8 17V10H43L49 17Z M22 10V17 M36 10V17 M5 4H43',
+  'M3 30L4 10Q4 6 10 6H49Q54 6 67 21L75 24L77 30 M9 18V10H49L58 18Z M23 10V18 M40 10V18 M43 22V30'
+];
+const pickers = [...document.querySelectorAll('.car-picker')];
+const selectedService = document.querySelector('.request-service');
+selectedService.hidden = false;
+select.hidden = true;
+select.value = 'Полировка кузова';
+pickers.forEach(picker => {
+  const title = document.createElement('span');
+  title.className = 'body-title';
+  picker.append(title);
+  categoryButtons.forEach((button, i) => {
+    const item = document.createElement('button');
+    const [rear,front] = i ? [18,61] : [24,55];
+    item.type = 'button';
+    item.dataset.body = button.dataset.category;
+    item.setAttribute('aria-label', button.textContent);
+    item.innerHTML = '<svg aria-hidden="true" viewBox="0 0 80 38"><path d="' + bodyProfiles[i]
+      + ' M' + (i?3:12) + ' 30H' + (rear-5) + ' M' + (rear+5) + ' 30H' + (front-5) + ' M' + (front+5)
+      + ' 30H' + (i?76:68) + '"/><circle cx="' + rear + '" cy="30" r="5"/><circle cx="' + front + '" cy="30" r="5"/></svg><span></span>';
+    item.querySelector('span').textContent = button.textContent;
+    item.addEventListener('click', () => {
+      vehicle.value = item.dataset.body;
+      vehicle.dispatchEvent(new Event('change'));
+    });
+    item.addEventListener('keydown', event => {
+      if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      const next = picker.querySelectorAll('button')[(i+direction+categoryButtons.length)%categoryButtons.length];
+      next.focus({preventScroll:true});
+      next.click();
+    });
+    picker.append(item);
+  });
+});
 function invalidateDraft() {
   result.hidden = true;
   status.textContent = '';
 }
 function syncQuote() {
   vehicle.value = String(selectedCategory);
+  selectedService.querySelector('strong').textContent = select.value;
+  pickers.forEach(picker => {
+    picker.querySelector('.body-title').textContent = 'Тип автомобиля: ' + vehicle.selectedOptions[0].text.toLowerCase();
+    picker.querySelectorAll('[data-body]').forEach(button => {
+      button.setAttribute('aria-pressed',String(button.dataset.body === vehicle.value));
+    });
+  });
   const row = priceRows.get(select.value);
   const amount = row?.querySelector('[data-cat="' + selectedCategory + '"]');
   quote.textContent = amount?.textContent || '';
@@ -202,7 +251,10 @@ function initCareMap() {
   const panel = services.querySelector('.care-map');
   const pins = [...panel.querySelectorAll('.care-pin')];
   const shots = panel.querySelectorAll('.care-shots img');
-  const picker = panel.querySelector('.care-category');
+  const zones = [...panel.querySelectorAll('[data-part]')];
+  const macro = panel.querySelector('.care-macro');
+  const carView = panel.querySelector('.care-car');
+  let magnification;
   const book = panel.querySelector('.care-book');
   const rows = [...document.querySelectorAll('#prices .price-entry')];
   const entries = pins.map(pin => rows.find(row =>
@@ -210,17 +262,39 @@ function initCareMap() {
   if (entries.some(row => !row) || shots.length !== pins.length) return;
   let active = pins.findIndex(pin => pin.getAttribute('aria-pressed') === 'true');
   function syncPrice() {
-    picker.value = selectedCategory;
+
     panel.querySelector('.care-amount').textContent =
       entries[active].querySelector('[data-cat="' + selectedCategory + '"]').textContent;
   }
-  function show(index) {
+  // The cut-out, traced panels and loupe all share the same photo coordinates.
+  function inspect(index) {
+    magnification?.cancel();
+    if (reduced.matches || !macro.animate) return;
+    const pin = pins[index], size = macro.offsetWidth;
+    const x = parseFloat(pin.style.getPropertyValue('--x')) / 100;
+    const y = parseFloat(pin.style.getPropertyValue('--y')) / 100;
+    const width = carView.clientWidth, height = carView.clientHeight;
+    const left = Math.round(x*width - size/2), top = Math.round(y*height - size/2);
+    macro.style.transform = 'translate(' + left + 'px,' + top + 'px)';
+    const lensImage = macro.querySelector('img');
+    lensImage.style.width = width * 1.8 + 'px';
+    lensImage.style.transform = 'translate(' + (size/2 - width*x*1.8) + 'px,' + (size/2 - height*y*1.8) + 'px)';
+    magnification = macro.animate([{opacity:0,scale:.72},{opacity:1,scale:1,offset:.21},
+      {opacity:1,scale:1,offset:.72},{opacity:0,scale:.9}],{duration:1400,easing:'ease-in-out'});
+  }
+  function show(index, userAction = true) {
     active = index;
     pins.forEach((pin, i) => {
       pin.setAttribute('aria-pressed', String(i === index));
       shots[i].classList.toggle('current', i === index);
+      zones[i].classList.toggle('selected', i === index);
     });
     book.dataset.service = pins[index].dataset.care;
+    if (userAction) {
+      inspect(index);
+      select.value = book.dataset.service;
+      syncQuote();
+    }
     panel.querySelector('h3').textContent = pins[index].dataset.title || book.dataset.service;
     panel.querySelector('p').textContent = entries[index].querySelector('.price-description').textContent;
     syncPrice();
@@ -235,17 +309,10 @@ function initCareMap() {
       show(next);
     });
   });
-  categoryButtons.forEach(button => {
-    const n = button.dataset.category;
-    picker.add(new Option(button.textContent, n));
-    button.addEventListener('click', syncPrice);
-  });
+  zones.forEach((zone, i) => zone.addEventListener('click', () => show(i)));
+  categoryButtons.forEach(button => button.addEventListener('click', syncPrice));
   vehicle.addEventListener('change', syncPrice);
-  picker.addEventListener('change', () => {
-    chooseCategory(Number(picker.value));
-    syncPrice();
-  });
-  show(active);
+  show(active, false);
   services.querySelector('.section-head h2').textContent = 'Подобрать уход';
   services.querySelector('.section-head p').textContent = 'Выберите зону на машине и тип автомобиля. Цены для примера.';
   services.querySelector('.service-grid').hidden = true;

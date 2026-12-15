@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 
-<html lang="ru"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#20172e" name="theme-color"/><meta content="noindex, nofollow" name="robots"/><title>Кадр — анимация, ИИ-реклама и обучение</title><meta content="Креативная студия: персонаж, анимированные сцены, видеоплеер и локальный бриф." name="description"/><meta content="website" property="og:type"/><meta content="ru_RU" property="og:locale"/><meta content="Кадр — анимация, ИИ-реклама и обучение" property="og:title"/><meta content="Креативная студия: персонаж, анимированные сцены, видеоплеер и локальный бриф." property="og:description"/><meta content="assets/og-cover.jpg" property="og:image"/><meta content="light" name="color-scheme"/><link href="assets/logo-icon.png" rel="icon" type="image/png"/><link href="assets/fonts/fonts.css" rel="stylesheet"/><link href="styles.css" rel="stylesheet"/><link href="motion.css" rel="stylesheet"/><script defer src="motion.js"></script><script>document.documentElement.classList.add('nav-js')</script><script defer="" src="script.js"></script><link as="image" fetchpriority="high" imagesizes="(max-width: 760px) 230px, 350px" imagesrcset="assets/studio-mascot-400.webp 400w, assets/studio-mascot-700.webp 700w, assets/studio-mascot.webp 964w" rel="preload"/>
+<html lang="ru"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="#20172e" name="theme-color"/><meta content="noindex, nofollow" name="robots"/><title>Кадр — анимация, ИИ-реклама и обучение</title><meta content="Креативная студия: персонаж, анимированные сцены, видеоплеер и локальный бриф." name="description"/><meta content="website" property="og:type"/><meta content="ru_RU" property="og:locale"/><meta content="Кадр — анимация, ИИ-реклама и обучение" property="og:title"/><meta content="Креативная студия: персонаж, анимированные сцены, видеоплеер и локальный бриф." property="og:description"/><meta content="assets/og-cover.jpg" property="og:image"/><meta content="light" name="color-scheme"/><link href="assets/logo-icon.png" rel="icon" type="image/png"/><link href="assets/fonts/fonts.css" rel="stylesheet"/><link href="styles.css" rel="stylesheet"/><link href="motion.css?v=shot3" rel="stylesheet"/><script defer src="motion.js?v=shot3"></script><script>document.documentElement.classList.add('nav-js')</script><script defer="" src="script.js?v=shot3"></script><link as="image" fetchpriority="high" imagesizes="(max-width: 760px) 620px, 920px" imagesrcset="assets/studio-mascot-400.webp 400w, assets/studio-mascot-700.webp 700w, assets/studio-mascot.webp 964w" rel="preload"/>
   <script defer src="../../assets/metrics.js" data-page="kadr"></script>
 </head><body class="page-index" data-page="index.html"><a class="skip-link" href="#content">Перейти к содержимому</a>
 <header class="site-header" id="site-header"><div class="header-inner container-wide">
@@ -23,16 +23,31 @@
         <path d="M-40 345C165 367 485 274 734 123S982 79 946 122" stroke="#d3c7fc" stroke-width="1" stroke-dasharray="4 7"/>
         <path d="M782 65l3 22 17-11-13 17 20 4-21 1 4 22-10-19-16 13 11-17-20-4 22-2zM230 292l6 19 13-9-9 13 17 1-17 5 5 15-12-11-11 13 6-16-16-3 15-5-7-15 12 11z" fill="#e4ff82"/>
       </svg>
+      <div class="cut-world">
       <div class="cut-shadow"></div>
       <div class="cut-cel">
-        <img alt="Лисёнок в золотом шлеме и фиолетовых кроссовках" class="cut-actor" width="964" height="1536" src="assets/studio-mascot.webp" srcset="assets/studio-mascot-400.webp 400w, assets/studio-mascot-700.webp 700w, assets/studio-mascot.webp 964w" sizes="(max-width: 760px) 230px, 350px" fetchpriority="high" draggable="false">
+        <img alt="Лисёнок в золотом шлеме и фиолетовых кроссовках" class="cut-actor" width="964" height="1536" src="assets/studio-mascot.webp" srcset="assets/studio-mascot-400.webp 400w, assets/studio-mascot-700.webp 700w, assets/studio-mascot.webp 964w" sizes="(max-width: 760px) 620px, 920px" fetchpriority="high" draggable="false">
+      </div>
+      </div>
+      <div class="shot-hits" hidden>
+        <button type="button" class="shot-hit" data-focus="face" aria-label="Приблизить шлем" title="Приблизить шлем"></button>
+        <button type="button" class="shot-hit" data-focus="shoes" aria-label="Приблизить кроссовки" title="Приблизить кроссовки"></button>
+        <button type="button" class="shot-back" hidden>Общий план</button>
       </div>
     </div>
     <div class="cut-desk" hidden>
+      <div class="shot-toolbar">
+        <div class="shot-strip" role="group" aria-label="План камеры">
+          <button type="button" data-shot="wide" aria-pressed="true"><i></i>Общий</button>
+          <button type="button" data-shot="face" aria-pressed="false"><i></i>Шлем</button>
+          <button type="button" data-shot="shoes" aria-pressed="false"><i></i>Кеды</button>
+        </div>
       <div class="cut-actions" role="group" aria-label="Движение персонажа">
         <button type="button" data-trick="jump" aria-pressed="true">Прыжок</button>
         <button type="button" data-trick="flip" aria-pressed="false">Сальто</button>
         <button type="button" data-trick="dash" aria-pressed="false">Рывок</button>
+      </div>
+        <a class="shot-link" href="contact.html?service=animation#brief-form">Взять в бриф</a>
       </div>
       <div class="cut-controls">
         <button class="cut-go" type="button" aria-label="Воспроизвести">
@@ -47,7 +62,7 @@
         </div>
         <span class="cut-count" aria-hidden="true"><b>01</b> / 48</span>
       </div>
-      <p>Выберите движение или проведите по шкале</p>
+
     </div>
   </div>
 </section>

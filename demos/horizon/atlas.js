@@ -30,15 +30,43 @@
   for (let lon = 0; lon < 360; lon += 15) {
     lines.push(Array.from({length: 91}, (_, i) => unit(i * 2 - 90, lon)));
   }
-  const port = select => {
-    const option = select.selectedOptions[0];
-    return { point: unit(...option.dataset.ll.split(' ').map(Number)), name: option.text.split(',')[0] };
-  };
+  // Every stop is an HTML button. The original options are a shared data model
+  // for the map, the postcard deck and the request, never a second visible UI.
+  function stops(select, container) {
+    return Array.from(select.options, (option, index) => {
+      const [lat, lon] = option.dataset.ll.split(' ').map(Number);
+      const name = option.text.split(',')[0];
+      const button = document.createElement('button');
+      button.type = 'button';
+      const label = document.createElement('span');
+      label.textContent = name;
+      button.append(label);
+      button.setAttribute('aria-label', option.text);
+      button.addEventListener('click', event => {
+        allowFlight = event.detail !== 0;
+        select.selectedIndex = index;
+        select.dispatchEvent(new Event('change', {bubbles:true}));
+        allowFlight = true;
+      });
+      container.append(button);
+      return {point: unit(lat,lon), lat:lat*rad, lon:lon*rad, name, button};
+    });
+  }
+  let allowFlight = true;
+  const origins = stops(from, get('originKeys'));
+  const destinations = stops(to, get('arrivalKeys'));
+  // Anchor the names around the limb, not over the dots. Neighbouring
+  // cities remain selectable even when their geographic pins are close.
+  const stations = [[-.78,-.29],[-.83,.16],[.79,.31],[.23,.745],[.79,-.245],[-.37,.57]];
   const photos = new Map(Array.from(document.querySelectorAll('.destination-tile'),
     tile => [tile.dataset.destination, tile.querySelector('img').getAttribute('src')]));
   const plane = new Path2D('M17 0 Q16 -2 12 -2 L4 -2 L-5 -14 L-8 -14 L-4 -2 L-11 -1.5 L-15 -6 L-17 -6 L-15 0 L-17 6 L-15 6 L-11 1.5 L-4 2 L-8 14 L-5 14 L4 2 L12 2 Q16 2 17 0 Z');
   let width, height, radius, cx, cy, start, end, frame;
-  let bearing = {lon: 0, lat: .33};
+  let bearing = {lon: 0, lat: .33, zoom:1};
+  let progress = 1;
+  let entered = false;
+  const clamp = (n, min=0, max=1) => Math.min(max, Math.max(min, n));
+  const smallStations = [[-.82,-.426],[-.87,.287],[.855,.42],[.20,.755],[.825,-.394],[-.36,.588]];
   function resize() {
     width = canvas.clientWidth;
     height = canvas.clientHeight;
@@ -49,14 +77,31 @@
     radius = Math.min(width * .473, height * .47);
     cx = width * .50;
     cy = height / 2;
+    const sizes = destinations.map(({button}) => button.offsetWidth / 2 + 5);
+    destinations.forEach((stop, i) => {
+      const [u,v] = (radius < 225 ? smallStations : stations)[i];
+      stop.x = clamp(cx + u * radius, sizes[i], width - sizes[i]);
+      stop.y = cy + v * radius;
+      stop.button.style.left = stop.x + 'px';
+      stop.button.style.top = stop.y + 'px';
+    });
   }
   function draw(t) {
+    progress = t;
+    let focus = radius;
     const sl = Math.sin(bearing.lon), cl = Math.cos(bearing.lon);
     const sa = Math.sin(bearing.lat), ca = Math.cos(bearing.lat);
     const project = ([x, y, z]) => {
       const horizontal = z * cl + x * sl;
-      return [cx + radius * (x * cl - z * sl), cy - radius * (y * ca - horizontal * sa), horizontal * ca + y * sa];
+      return [cx + focus * (x * cl - z * sl), cy - focus * (y * ca - horizontal * sa), horizontal * ca + y * sa];
     };
+    // Bound a close-up by both endpoints, including interrupted long flights.
+    // The departure label and landing ring must never escape the globe.
+    const extent = stop => {
+      const [x,y] = project(stop.point);
+      return Math.hypot(x-cx,y-cy);
+    };
+    focus *= Math.min(bearing.zoom, radius*.86/Math.max(1,extent(start),extent(end)));
     ctx.clearRect(0, 0, width, height);
     ctx.save();
     ctx.beginPath();
@@ -83,20 +128,41 @@
       }
     }
     ctx.stroke();
+    const [ex,ey] = project(end.point);
+    const zone = ctx.createRadialGradient(ex,ey,0,ex,ey,radius*.33);
+    zone.addColorStop(0,'#82e5aa88');
+    zone.addColorStop(1,'#82e5aa00');
+    ctx.fillStyle = zone;
+    ctx.fillRect(0,0,width,height);
     ctx.fillStyle = '#90c8b3';
     ctx.beginPath();
     for (const dot of land) {
       const [x,y,z] = project(dot);
-      if (z < .04) continue;
-      const r = Math.max(.4, radius * .0086) * (.28 + .72 * z);
+      if (z < .04 || (x-cx)**2+(y-cy)**2 > (radius+4)**2) continue;
+      const r = Math.max(.4, focus * .0086) * (.28 + .72 * z);
       ctx.moveTo(x+r, y);
       ctx.arc(x, y, r, 0, pi * 2);
     }
     ctx.fill();
     ctx.restore();
 
+    for (const stop of destinations) {
+      const [x,y] = project(stop.point);
+      const inside = Math.hypot(x-cx,y-cy) <= radius - 5;
+      stop.pin = inside ? [x,y] : null;
+      if (!inside) continue;
+      const live = stop === end;
+      ctx.beginPath();
+      ctx.moveTo(stop.x,stop.y);
+      ctx.lineTo(x,y);
+      ctx.lineWidth = live ? 4 : 3;
+      ctx.strokeStyle = '#102c2bbf';
+      ctx.stroke();
+      ctx.lineWidth = live ? 2 : 1;
+      ctx.strokeStyle = live ? '#d9f6cc' : '#f3f0e8c9';
+      ctx.stroke();
+    }
     const [x,y] = project(start.point);
-    const [ex,ey] = project(end.point);
     const dx = ex-x, dy = ey-y;
     const controlX = x + dx / 2 + dy * .40;
     const controlY = y + dy / 2 - dx * .40;
@@ -128,42 +194,84 @@
       ctx.fill(plane);
       ctx.restore();
     }
-    function marker(mx,my,label,offset) {
-      const small = radius < 200;
+    function pin(mx,my,active) {
       ctx.beginPath();
-      ctx.arc(mx,my,small ? 5 : 6,0,2*pi);
+      ctx.arc(mx,my,active ? 6 : 4.5,0,2*pi);
+      ctx.fillStyle = active ? '#e0ffce' : '#fffef9';
+      ctx.fill();
       ctx.strokeStyle = '#102c2b';
       ctx.lineWidth = 2;
       ctx.stroke();
-      ctx.fillStyle = '#e0ffce';
-      ctx.fill();
-      ctx.font = 'bold ' + (small ? 12 : 14) + 'px Arial, sans-serif';
-      ctx.textBaseline = 'middle';
-      ctx.textAlign = 'center';
-      const w = Math.ceil(ctx.measureText(label).width) + 18;
-      const h = small ? 23 : 29;
-      const l = Math.round(Math.max(w/2+2,Math.min(width-w/2-2,mx)));
-      const top = Math.round(my + offset * (h/2 + 11));
-      ctx.fillStyle = '#e0ffce';
-      ctx.fillRect(l - w/2, top - h/2, w, h);
-      ctx.fillStyle = '#102c2b';
-      ctx.fillText(label, l, top+1);
+      if (!active) return;
+      ctx.beginPath();
+      ctx.arc(mx,my,11,0,2*pi);
+      ctx.strokeStyle = '#e0ffce';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     }
-    marker(x,y,start.name,-1);
-    marker(ex,ey,end.name,1);
+    destinations.forEach(stop => { if (stop.pin) pin(...stop.pin, stop === end); });
+    pin(x,y,true);
+    // Pin the outbound city on the northern edge of the chart.
+    ctx.font = 'bold ' + (radius < 200 ? 12 : 14) + 'px Arial, sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center';
+    const w = Math.ceil(ctx.measureText(start.name).width) + 18;
+    const h = radius < 200 ? 24 : 28;
+    const labelX = clamp(x, w/2+3, width-w/2-3);
+    const labelY = clamp(y - h/2 - 15, h/2+3, cy - radius * .54);
+    ctx.beginPath();
+    ctx.moveTo(x,y-10);
+    ctx.lineTo(labelX,labelY);
+    ctx.strokeStyle = '#f3f0e8';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = '#fffef9';
+    ctx.fillRect(labelX-w/2,labelY-h/2,w,h);
+    ctx.fillStyle = '#102c2b';
+    ctx.fillText(start.name,labelX,labelY+1);
   }
 
-  function choose(animate) {
+  // The actual points are also targets. On touch, resolve nearby points
+  // to the nearest location; the large name buttons stay independent.
+  function hit(event) {
+    const rect = canvas.getBoundingClientRect();
+    let closest, distance = event.pointerType === 'mouse' ? 16 : 24;
+    for (const stop of destinations) {
+      if (!stop.pin) continue;
+      const d = Math.hypot(event.clientX - rect.left - stop.pin[0], event.clientY - rect.top - stop.pin[1]);
+      if (d < distance) { closest = stop; distance = d; }
+    }
+    return closest;
+  }
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType === 'mouse') canvas.style.cursor = hit(e) ? 'pointer' : '';
+  });
+  canvas.addEventListener('click', e => {
+    const stop = hit(e);
+    if (!stop) return;
+    to.selectedIndex = destinations.indexOf(stop);
+    to.dispatchEvent(new Event('change', {bubbles:true}));
+  });
+
+  function choose(animate, departure = false) {
     cancelAnimationFrame(frame);
-    start = port(from);
-    end = port(to);
+    start = origins[from.selectedIndex];
+    end = destinations[to.selectedIndex];
+    for (const stop of [...origins,...destinations]) {
+      stop.button.setAttribute('aria-pressed',String(stop === start || stop === end));
+    }
     const a = start.point, b = end.point;
-    const angle = Math.acos(Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])));
+    const angle = Math.acos(clamp(a[0]*b[0]+a[1]*b[1]+a[2]*b[2],-1,1));
     const km = Math.round(6371 * angle / 10) * 10;
     get('tripDistance').value = km.toLocaleString('ru-RU') + ' км';
+    get('arrivalCity').textContent = end.name;
+    get('arrivalCountry').textContent = to.value;
+    // Keep all six targets in the final shot; only the selected region
+    // and departure city bias the composition away from the wide plan.
     const target = {
-      lon: Math.atan2(a[0]+b[0], a[2]+b[2]),
-      lat: Math.atan2(a[1]+b[1], Math.hypot(a[0]+b[0],a[2]+b[2]))
+      lon: 74*rad + (end.lon-74*rad)*.135 + (start.lon-55*rad)*.12,
+      lat: 36*rad + (end.lat-24*rad)*.13,
+      zoom: 1
     };
     const photo = get('postcard');
     if (photo.getAttribute('src') !== photos.get(to.value)) {
@@ -178,13 +286,23 @@
       draw(1);
       return;
     }
+    // A continuous camera move from the current pose, even on a rapid
+    // re-selection. Lean in at the chosen end, then resolve to a wide shot.
     const origin = bearing;
     const began = performance.now();
+    const subject = departure ? start : end;
+    const close = {
+      lon: target.lon + (subject.lon-target.lon)*.38,
+      lat: target.lat + (subject.lat-target.lat)*.45,
+      zoom: 1.32
+    };
     function fly(now) {
-      const t = Math.max(0,Math.min(1, (now - began) / 1350));
-      const p = 1 - (1 - Math.min(1,t * 1.5)) ** 3;
-      bearing = {lon: origin.lon + (target.lon-origin.lon)*p, lat: origin.lat + (target.lat-origin.lat)*p};
-      draw(t * t * (3 - 2*t));
+      const t = clamp((now-began)/1350);
+      const p = t*t*(3-2*t);
+      const near = Math.sin(pi*t)**2;
+      const move = key => (origin[key] + (target[key]-origin[key])*p)*(1-near) + close[key]*near;
+      bearing = {lon:move('lon'), lat:move('lat'), zoom:move('zoom')};
+      draw(p);
       if (t < 1 && !reduced.matches) frame = requestAnimationFrame(fly);
       else { bearing = target; draw(1); }
     }
@@ -197,21 +315,24 @@
   document.querySelectorAll('.route-link').forEach(el => {el.hidden = false;});
   resize();
   choose(false);
-  let entered = false;
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       if (!entries[0].isIntersecting || entered) return;
       entered = true;
       observer.disconnect();
-      bearing = {lon:bearing.lon - .45, lat:bearing.lat-.14};
+      bearing = {lon:bearing.lon - .18, lat:bearing.lat-.06, zoom:1};
       choose(true);
     }, {threshold:.38});
     observer.observe(canvas);
   }
-  const redraw = () => { resize(); draw(1); };
+  const redraw = () => { resize(); draw(progress); };
   if ('ResizeObserver' in window) new ResizeObserver(redraw).observe(canvas);
   else window.addEventListener('resize',redraw);
   for (const select of [from, to]) {
-    select.addEventListener('change', () => { entered = true; choose(true); });
+    select.addEventListener('change', () => {
+      entered = true;
+      const rect = atlas.getBoundingClientRect();
+      choose(allowFlight && rect.bottom > 0 && rect.top < innerHeight, select === from);
+    });
   }
 })();

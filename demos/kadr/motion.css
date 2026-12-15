@@ -168,3 +168,75 @@
   .cels-actions .btn {width:auto;min-width:202px;padding-inline:15px;flex:none}
 }
 @media(prefers-reduced-motion:reduce){.cels-plane{transition:none}}
+
+/* A single camera follows a point on the moving drawing. */
+.cut-stage {clip-path:inset(0 -5.2%); }
+.cut-world, .shot-hits {position:absolute;inset:0;pointer-events:none}
+.cut-world {transform-origin:center}
+.cut .shot-hits [hidden], .cut .shot-hits[hidden] {display:none}
+.cut .shot-hit,.cut .shot-back {position:absolute;pointer-events:auto}
+.cut .shot-hit {
+  left:0;top:0;width:46px;height:46px;padding:0;border:0;margin:-23px;
+  touch-action:manipulation;outline-offset:-1px;
+}
+.cut .shot-hit::before {
+  content:"";width:25px;height:25px;border:1.5px solid var(--acid);border-radius:50%;
+  box-shadow:0 0 0 5px #20172e50,0 0 0 6px #fff8,0 3px 14px #10092066;
+  background:linear-gradient(var(--acid),var(--acid)) center / 11px 1.5px no-repeat,
+             linear-gradient(var(--acid),var(--acid)) center / 1.5px 11px no-repeat,#211634e8;
+  transition:transform .18s var(--ease);
+}
+.cut .shot-back {
+  right:0;bottom:4%;gap:8px;display:flex;align-items:center;
+  padding-inline:16px;background:#211634df;font-size:12px;border-color:#fff8;
+}
+.shot-back::before {content:"";width:13px;border-top:2px solid currentColor}
+.cut h1,.cut-ribbon,.cut-paper {transition:transform .42s var(--ease),opacity .42s var(--ease)}
+.cut.is-tight h1 {transform:translateY(-50%) scale(1.16);opacity:.2}
+.cut.is-tight .cut-ribbon {transform:scale(1.35);opacity:.48}
+.cut.is-tight .cut-paper {transform:scale(1.1)}
+.cut-desk {width:min(100%,1080px);padding-bottom:clamp(12px,3svh,32px)}
+.shot-toolbar, .shot-strip {display:flex;align-items:center}
+.shot-toolbar {justify-content:space-between;gap:12px}
+.shot-strip {gap:5px}
+.cut .shot-strip button {
+  position:relative;display:flex;align-items:center;padding:4px 10px 4px 5px;
+  gap:7px;line-height:1;min-height:44px;font:700 13px var(--font);border-radius:12px;
+}
+.shot-strip i {
+  display:block;width:40px;height:34px;background:#5537a5 url(assets/studio-mascot-400.webp) center center / contain no-repeat;
+  border-radius:8px;
+}
+.shot-strip [data-shot=face] i {background-position:66% 20%;background-size:140%}
+.shot-strip [data-shot=shoes] i {background-position:56% 100%;background-size:135%}
+.shot-link {display:inline-flex;align-items:center;min-height:44px;color:var(--acid);font:700 15px var(--font);text-decoration:underline;text-underline-offset:5px}
+.cut-actions button {padding-inline:clamp(14px,1.8vw,28px);font-size:clamp(12px,1vw,14px)}
+.cut-controls {margin-top:clamp(6px,1.5svh,16px)}
+@media(hover:hover) and (pointer:fine) {
+  .cut .shot-hit:hover::before {transform:scale(1.2)}
+  .cut .shot-back:hover {color:var(--acid);border-color:var(--acid)}
+  .shot-link:hover {color:var(--white)}
+}
+@media (max-width:890px) {
+  .shot-toolbar {display:grid;grid-template-columns:1fr auto;gap:12px 8px}
+  .shot-strip {grid-column:1/-1;justify-content:center;gap:8px}
+  .cut .shot-strip button {flex:1;max-width:145px;justify-content:center}
+  .cut-actions button {flex:1;padding-inline:10px;font-size:12px}
+  .shot-link {font-size:14px;padding-inline:8px}
+  .cut h1 {top:15%}
+  .cut .shot-back {font-size:11px;bottom:3%}
+}
+@media(max-width:500px){
+  .shot-toolbar {gap:7px}
+  .cut .shot-strip button {font-size:clamp(11px,3.35vw,14px);padding:4px;gap:5px}
+  .shot-strip i {width:clamp(33px,10vw,40px)}
+  .cut-actions button {font-size:clamp(10px,2.7vw,12px);padding-inline:5px}
+  .shot-link {font-size:clamp(12px,3vw,14px);padding-inline:2px}
+  .cut h1 {font-size:22.3vw}
+  .cut-cel {bottom:4%;height:72%}
+}
+@media(prefers-reduced-motion:reduce) {
+  .cut h1,.cut-ribbon,.cut-paper,.cut .shot-hit::before {transition:none}
+}
+/* A focus move must not pan the editor's viewport along with the camera. */
+@supports(overflow:clip) {.cut {overflow:clip}}

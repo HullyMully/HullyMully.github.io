@@ -409,35 +409,93 @@ if (dayDial) {
   window.addEventListener('pointerup', release);
 }
 
-// Selecting a table changes the view and links to the matching section, never reserves a seat.
+// Two available viewpoints on each interior. Positions refer to the uncut 3:2 photo.
+const seatViews = {
+  window:  [[.27,.79,'У ближнего окна'], [.61,.65,'В глубине зала']],
+  counter: [[.33,.63,'Под лампой'], [.70,.71,'В центре стойки']],
+  hall:    [[.47,.72,'С краю стола'], [.68,.58,'В дальнем конце']],
+  terrace: [[.47,.78,'У цветов'], [.63,.37,'У перил']]
+};
 (() => {
   const seat = document.getElementById('tables');
   if (!seat) return;
-  const inputs = [...seat.querySelectorAll('input')];
-  const photos = seat.querySelectorAll('img');
+  const inputs = [...seat.querySelectorAll('.seat-map input')];
+  const photos = seat.querySelectorAll('.seat-arch img');
   const label = seat.querySelector('.seat-caption p');
   const destination = seat.querySelector('.seat-caption a');
+  const request = seat.querySelector('.seat-request');
+  const arch = seat.querySelector('.seat-arch');
+  const marker = seat.querySelector('.seat-marker');
+  const zones = seat.querySelectorAll('.seat-zones rect');
+  const pins = [...seat.querySelectorAll('.seat-pin')];
+  const wide = seat.querySelector('.seat-wide');
   const links = [['menu.html','Меню ресторана'],['menu.html#bar-menu','Меню бара'],['banquets.html','Банкеты'],['menu.html','Меню ресторана']];
-  function showTable() {
-    const next = inputs.findIndex(input => input.checked);
-    photos.forEach((photo,i) => {
-      photo.classList.toggle('seat-active', next === i);
-      photo.setAttribute('aria-hidden', String(next !== i));
+  let index, visit, selected;
+  const clamp = (n,low,high) => Math.max(low,Math.min(n,high));
+  function compose() {
+    // Match object-fit: cover at every aspect ratio, including the short-phone crop.
+    const ratio = arch.clientWidth / arch.clientHeight;
+    if (!ratio) return;
+    const points = seatViews[visit].map(([x,y]) => [
+      .5 + (x-.5)*Math.max(1,1.5/ratio), .5 + (y-.5)*Math.max(1,ratio/1.5)
+    ]);
+    pins.forEach((pin,i) => {
+      pin.style.left = (100*clamp(points[i][0],.17,.83)) + '%';
+      pin.style.top = (100*clamp(points[i][1],.32,.81)) + '%';
     });
-    label.textContent = inputs[next].value;
-    const visit = ['window','counter','hall','terrace'][next];
-    const request = seat.querySelector('.seat-request');
-    request.href = 'contacts.html?visit=' + visit + '#demo-contacts';
-    request.textContent = next === 1 ? 'Запросить место в баре' : 'Запросить столик';
-    [destination.href,destination.textContent] = links[next];
+    const scale = 1.75;
+    const move = pos => clamp((.5-pos)*scale,-(scale-1)/2,(scale-1)/2)*100 + '%';
+    photos[index].style.transform = selected === null ? '' :
+      'translate3d(' + points[selected].map(move).join(',') + ',0) scale(' + scale + ')';
+  }
+  function focusSpot(i) {
+    selected = i;
+    const viewing = i !== null;
+    pins.forEach((pin,j) => {
+      pin.hidden = viewing;
+      pin.querySelector('span').textContent = seatViews[visit][j][2];
+    });
+    wide.hidden = !viewing;
+    label.textContent = viewing ? seatViews[visit][i][2] : inputs[index].value;
+    request.href = 'contacts.html?visit=' + visit + (viewing ? '&spot=' + i : '') + '#demo-contacts';
+    compose();
     if (!reduced.matches && label.animate) {
       label.getAnimations().forEach(animation => animation.cancel());
       label.animate([{transform:'translateY(6px)',opacity:0},{transform:'none',opacity:1}], {duration:320,easing:'cubic-bezier(.16,1,.3,1)'});
     }
   }
+  function showTable() {
+    index = inputs.findIndex(input => input.checked);
+    visit = Object.keys(seatViews)[index];
+    photos.forEach((photo,i) => {
+      photo.style.transform = '';
+      photo.classList.toggle('seat-active', index === i);
+      photo.setAttribute('aria-hidden', String(index !== i));
+      zones[i].classList.toggle('is-lit',index === i);
+    });
+    const [x,y] = [[111,44],[299,59],[485,45],[299,211]][index];
+    marker.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+    request.textContent = index === 1 ? 'Запросить место в баре' : 'Запросить столик';
+    [destination.href,destination.textContent] = links[index];
+    focusSpot(null);
+  }
+  pins.forEach((pin,i) => pin.addEventListener('click', () => {
+    focusSpot(i);
+    wide.focus({preventScroll:true});
+  }));
+  wide.addEventListener('click', () => {
+    const previous = selected;
+    focusSpot(null);
+    pins[previous].focus({preventScroll:true});
+  });
+  arch.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && selected !== null) wide.click();
+  });
   seat.hidden = false;
   showTable();
   seat.addEventListener('change', showTable);
+  if ('ResizeObserver' in window) new ResizeObserver(compose).observe(arch);
+  else window.addEventListener('resize',compose);
 })();
 
 // Draft a visit request locally. It is not a reservation or live availability.
@@ -455,6 +513,38 @@ if (dayDial) {
   const hint = status.textContent;
   const visit = new URLSearchParams(location.search).get('visit');
   if ([...kind.options].some(o => o.value === visit)) kind.value = visit;
+  const spot = new URLSearchParams(location.search).get('spot');
+  const fine = /^[01]$/.test(spot) && visit === kind.value && seatViews[visit]
+    ? seatViews[visit][Number(spot)][2] : '';
+  const pick = document.createElement('fieldset');
+  pick.className = 'both visit-picks';
+  pick.innerHTML = '<legend>Выберите место</legend>';
+  const labels = ['У окна','За стойкой','В зале','На террасе','Банкет','Номер'];
+  const images = ['photo-02-640','photo-01-640','photo-35-640','photo-32-640','photo-35-640','art-room'];
+  const photo = document.querySelector('#demo-contacts .contact-photo img');
+  let previous = -1;
+  const choices = [...kind.options].map((option,i) => {
+    const label = document.createElement('label');
+    const radio = document.createElement('input');
+    const title = document.createElement('span');
+    radio.type = 'radio';
+    radio.name = 'zone';
+    radio.value = option.value;
+    title.textContent = labels[i];
+    radio.checked = option.selected;
+    label.append(radio,title);
+    pick.append(label);
+    return radio;
+  });
+  kind.parentElement.after(pick);
+  kind.parentElement.hidden = true;
+  const detail = document.createElement('label');
+  detail.className = 'both visit-spot';
+  const keep = document.createElement('input');
+  keep.type = 'checkbox';
+  keep.checked = Boolean(fine);
+  detail.append(keep,document.createTextNode(fine));
+  pick.after(detail);
   const now = new Date();
   const localDate = date => [date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
   arrival.min = localDate(now);
@@ -465,6 +555,19 @@ if (dayDial) {
     terrace:'столик на террасе',event:'зал для банкета',room:'номер в гостинице'
   };
   function render() {
+    const next = choices.findIndex(item => item.checked);
+    if (next !== previous) {
+      previous = next;
+      kind.selectedIndex = next;
+      photo.removeAttribute('srcset');
+      photo.src = 'assets/images/' + images[next] + '.webp';
+      photo.alt = kind.selectedOptions[0].textContent;
+      if (!reduced.matches && photo.animate) {
+        photo.getAnimations().forEach(a => a.cancel());
+        photo.animate([{opacity:.42,transform:'scale(1.05)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.16,1,.3,1)'});
+      }
+    }
+    detail.hidden = !fine || kind.value !== visit;
     const stay = kind.value === 'room';
     $('nights-field').hidden = nights.disabled = !stay;
     $('hour-field').hidden = hour.disabled = stay;
@@ -477,7 +580,7 @@ if (dayDial) {
     }
     const date = new Date(arrival.value + 'T12:00').toLocaleDateString('ru-RU',{day:'numeric', month:'long',year:'numeric'});
     const when = stay ? 'Заезд: ' + date + ' Ночей: ' + nights.value : 'На ' + date + ' в ' + hour.value;
-    text.textContent = 'Здравствуйте! Можно забронировать ' + options[kind.value] + '? ' + when + '. Гостей: ' + guests.value + '.';
+    text.textContent = 'Здравствуйте! Можно забронировать ' + options[kind.value] + (!detail.hidden && keep.checked ? ' (' + fine.toLowerCase() + ')' : '') + '? ' + when + '. Гостей: ' + guests.value + '.';
   }
   form.addEventListener('input',render);
   form.addEventListener('change',render);

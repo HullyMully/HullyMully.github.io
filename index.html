@@ -11,8 +11,8 @@
   <meta property="og:image" content="https://hullymully.github.io/assets/work/auto-care.webp?v=first-screen">
   <meta property="og:locale" content="ru_RU">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='none' stroke='%23e4002b' stroke-width='9'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
-  <script defer src="script.js"></script>
+  <link rel="stylesheet" href="styles.css?v=scenes">
+  <script defer src="script.js?v=scenes"></script>
 
   <link rel="stylesheet" href="assets/metrics.css">
   <script defer src="assets/metrics.js" data-page="home"></script>
@@ -43,51 +43,93 @@
         </div>
         <div class="works" data-layout="grid">
           <article class="sample" data-scene="services">
-            <a class="work" href="demos/auto-care/" target="_blank" rel="noopener" aria-label="Auto Care. Детейлинг. Водитель выбирает услугу на схеме авто и сразу видит цену. Открыть демо в новой вкладке.">
-              <div class="frame"><img src="assets/work/auto-care.webp?v=first-screen" width="1080" height="720" alt="Превью сайта Auto Care" fetchpriority="high"></div>
-              <div class="entry"><h3>Auto Care</h3><span>Детейлинг</span></div>
-              <div class="detail"><p data-hint="Выберите зону автомобиля, чтобы увидеть работы и цены.">Водитель выбирает услугу на схеме авто и сразу видит цену.</p><span>Открыть сайт</span></div>
-            </a>
+            <div class="project">
+              <a class="work" href="demos/auto-care/" target="_blank" rel="noopener" aria-label="Auto Care. Детейлинг. Водитель видит стоимость ухода за конкретной частью машины. Открыть демо в новой вкладке.">
+                <div class="frame"><img src="assets/work/auto-care.webp?v=first-screen" width="1080" height="720" alt="Превью сайта Auto Care" fetchpriority="high"></div>
+                <div class="entry"><h3>Auto Care</h3><span>Детейлинг</span></div>
+              </a>
+              <div class="detail">
+                <p data-hint="Выберите зону на машине и посмотрите цену для своего авто.">Водитель видит стоимость ухода за конкретной частью машины.</p>
+                <a class="scene-link" href="demos/auto-care/#services" target="_blank" rel="noopener" aria-label="Выбрать уход: Auto Care. Открыть сцену в новой вкладке.">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9V2h7M15 2h7v7M22 15v7h-7M9 22H2v-7"/><circle cx="12" cy="12" r="4"/></svg>Выбрать уход
+                </a>
+              </div>
+            </div>
             <button type="button" class="launch" hidden aria-haspopup="dialog" aria-label="Сжать сайт: Auto Care"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 14H2V2h19v4M8 14v4m-4 0h8"/><rect x="15" y="8" width="7" height="10" rx="1"/></svg>Сжать сайт</button>
           </article>
           <article class="sample" data-scene="light">
-            <a class="work" href="demos/forma/" target="_blank" rel="noopener" aria-label="Forma. Архитектурная студия. Одна гостиная при дневном и вечернем свете. Открыть демо в новой вкладке.">
-              <div class="frame"><img src="assets/work/forma.webp" width="1080" height="720" alt="Превью сайта Forma" loading="lazy" decoding="async"></div>
-              <div class="entry"><h3>Forma</h3><span>Архитектурная студия</span></div>
-              <div class="detail"><p data-hint="Смените дневной свет в гостиной на вечерний.">Одна гостиная при дневном и вечернем свете.</p><span>Открыть сайт</span></div>
-            </a>
+            <div class="project">
+              <a class="work" href="demos/forma/" target="_blank" rel="noopener" aria-label="Forma. Архитектурная студия. Детали одной гостиной можно сравнить при разном свете. Открыть демо в новой вкладке.">
+                <div class="frame"><img src="assets/work/forma.webp" width="1080" height="720" alt="Превью сайта Forma" loading="lazy" decoding="async"></div>
+                <div class="entry"><h3>Forma</h3><span>Архитектурная студия</span></div>
+              </a>
+              <div class="detail">
+                <p data-hint="Нажмите на деталь гостиной и поменяйте освещение.">Детали одной гостиной можно сравнить при разном свете.</p>
+                <a class="scene-link" href="demos/forma/#light" target="_blank" rel="noopener" aria-label="Сменить свет: Forma. Открыть сцену в новой вкладке.">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9V2h7M15 2h7v7M22 15v7h-7M9 22H2v-7"/><circle cx="12" cy="12" r="4"/></svg>Сменить свет
+                </a>
+              </div>
+            </div>
             <button type="button" class="launch" hidden aria-haspopup="dialog" aria-label="Сжать сайт: Forma"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 14H2V2h19v4M8 14v4m-4 0h8"/><rect x="15" y="8" width="7" height="10" rx="1"/></svg>Сжать сайт</button>
           </article>
           <article class="sample" data-scene="xray">
-            <a class="work" href="demos/engineer-systems/" target="_blank" rel="noopener" aria-label="Инжсети. Инженерные сети. Разрез трубы показывает, как движется вода. Открыть демо в новой вкладке.">
-              <div class="frame"><img src="assets/work/engineer-systems.webp" width="1080" height="720" alt="Превью сайта Инжсети" loading="lazy" decoding="async"></div>
-              <div class="entry"><h3>Инжсети</h3><span>Инженерные сети</span></div>
-              <div class="detail"><p data-hint="Раскройте трубу в разрезе и проследите за потоком.">Разрез трубы показывает, как движется вода.</p><span>Открыть сайт</span></div>
-            </a>
+            <div class="project">
+              <a class="work" href="demos/engineer-systems/" target="_blank" rel="noopener" aria-label="Инжсети. Инженерные сети. На схеме видно, как вода обходит перекрытый участок. Открыть демо в новой вкладке.">
+                <div class="frame"><img src="assets/work/engineer-systems.webp" width="1080" height="720" alt="Превью сайта Инжсети" loading="lazy" decoding="async"></div>
+                <div class="entry"><h3>Инжсети</h3><span>Инженерные сети</span></div>
+              </a>
+              <div class="detail">
+                <p data-hint="Перекройте ветку на схеме и проследите за потоком воды.">На схеме видно, как вода обходит перекрытый участок.</p>
+                <a class="scene-link" href="demos/engineer-systems/#network" target="_blank" rel="noopener" aria-label="Перекрыть трубу: Инжсети. Открыть сцену в новой вкладке.">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9V2h7M15 2h7v7M22 15v7h-7M9 22H2v-7"/><circle cx="12" cy="12" r="4"/></svg>Перекрыть трубу
+                </a>
+              </div>
+            </div>
             <button type="button" class="launch" hidden aria-haspopup="dialog" aria-label="Сжать сайт: Инжсети"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 14H2V2h19v4M8 14v4m-4 0h8"/><rect x="15" y="8" width="7" height="10" rx="1"/></svg>Сжать сайт</button>
           </article>
           <article class="sample" data-scene="day">
-            <a class="work" href="demos/by-the-river/" target="_blank" rel="noopener" aria-label="У реки. Ресторан и отель. До бронирования можно посмотреть вид из-за столика. Открыть демо в новой вкладке.">
-              <div class="frame"><img src="assets/work/by-the-river.webp" width="1080" height="720" alt="Превью сайта У реки" loading="lazy" decoding="async"></div>
-              <div class="entry"><h3>У реки</h3><span>Ресторан и отель</span></div>
-              <div class="detail"><p data-hint="Проведите солнце по дуге от утра у реки до ночи в отеле.">До бронирования можно посмотреть вид из-за столика.</p><span>Открыть сайт</span></div>
-            </a>
+            <div class="project">
+              <a class="work" href="demos/by-the-river/" target="_blank" rel="noopener" aria-label="У реки. Ресторан и отель. До бронирования можно посмотреть вид из-за столика. Открыть демо в новой вкладке.">
+                <div class="frame"><img src="assets/work/by-the-river.webp" width="1080" height="720" alt="Превью сайта У реки" loading="lazy" decoding="async"></div>
+                <div class="entry"><h3>У реки</h3><span>Ресторан и отель</span></div>
+              </a>
+              <div class="detail">
+                <p data-hint="Выберите место на фото и добавьте его в запрос.">До бронирования можно посмотреть вид из-за столика.</p>
+                <a class="scene-link" href="demos/by-the-river/#tables" target="_blank" rel="noopener" aria-label="Выбрать столик: У реки. Открыть сцену в новой вкладке.">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9V2h7M15 2h7v7M22 15v7h-7M9 22H2v-7"/><circle cx="12" cy="12" r="4"/></svg>Выбрать столик
+                </a>
+              </div>
+            </div>
             <button type="button" class="launch" hidden aria-haspopup="dialog" aria-label="Сжать сайт: У реки"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 14H2V2h19v4M8 14v4m-4 0h8"/><rect x="15" y="8" width="7" height="10" rx="1"/></svg>Сжать сайт</button>
           </article>
           <article class="sample" data-scene="motion">
-            <a class="work" href="demos/kadr/" target="_blank" rel="noopener" aria-label="Кадр. Студия анимации. Прыжок персонажа можно разобрать по кадрам. Открыть демо в новой вкладке.">
-              <div class="frame"><img src="assets/work/kadr.webp" width="1080" height="720" alt="Превью сайта Кадр" loading="lazy" decoding="async"></div>
-              <div class="entry"><h3>Кадр</h3><span>Студия анимации</span></div>
-              <div class="detail"><p data-hint="Прокрутите прыжок персонажа по кадрам.">Прыжок персонажа можно разобрать по кадрам.</p><span>Открыть сайт</span></div>
-            </a>
+            <div class="project">
+              <a class="work" href="demos/kadr/" target="_blank" rel="noopener" aria-label="Кадр. Студия анимации. Можно менять план прямо во время прыжка персонажа. Открыть демо в новой вкладке.">
+                <div class="frame"><img src="assets/work/kadr.webp" width="1080" height="720" alt="Превью сайта Кадр" loading="lazy" decoding="async"></div>
+                <div class="entry"><h3>Кадр</h3><span>Студия анимации</span></div>
+              </a>
+              <div class="detail">
+                <p data-hint="Нажмите на шлем или кеды лисёнка прямо во время прыжка.">Можно менять план прямо во время прыжка персонажа.</p>
+                <a class="scene-link" href="demos/kadr/#motion" target="_blank" rel="noopener" aria-label="Сменить план: Кадр. Открыть сцену в новой вкладке.">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9V2h7M15 2h7v7M22 15v7h-7M9 22H2v-7"/><circle cx="12" cy="12" r="4"/></svg>Сменить план
+                </a>
+              </div>
+            </div>
             <button type="button" class="launch" hidden aria-haspopup="dialog" aria-label="Сжать сайт: Кадр"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 14H2V2h19v4M8 14v4m-4 0h8"/><rect x="15" y="8" width="7" height="10" rx="1"/></svg>Сжать сайт</button>
           </article>
           <article class="sample" data-scene="route">
-            <a class="work" href="demos/horizon/" target="_blank" rel="noopener" aria-label="Горизонт. Путешествия. Глобус показывает маршрут и расстояние до курорта. Открыть демо в новой вкладке.">
-              <div class="frame"><img src="assets/work/horizon.webp" width="1080" height="720" alt="Превью сайта Горизонт" loading="lazy" decoding="async"></div>
-              <div class="entry"><h3>Горизонт</h3><span>Путешествия</span></div>
-              <div class="detail"><p data-hint="Выберите страну и проследите за полётом на глобусе.">Глобус показывает маршрут и расстояние до курорта.</p><span>Открыть сайт</span></div>
-            </a>
+            <div class="project">
+              <a class="work" href="demos/horizon/" target="_blank" rel="noopener" aria-label="Горизонт. Путешествия. Маршрут и расстояние видны прямо на глобусе. Открыть демо в новой вкладке.">
+                <div class="frame"><img src="assets/work/horizon.webp?v=globe" width="1440" height="960" alt="Превью сайта Горизонт" loading="lazy" decoding="async"></div>
+                <div class="entry"><h3>Горизонт</h3><span>Путешествия</span></div>
+              </a>
+              <div class="detail">
+                <p data-hint="Выберите город вылета и точку на глобусе.">Маршрут и расстояние видны прямо на глобусе.</p>
+                <a class="scene-link" href="demos/horizon/#route" target="_blank" rel="noopener" aria-label="Выбрать маршрут: Горизонт. Открыть сцену в новой вкладке.">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9V2h7M15 2h7v7M22 15v7h-7M9 22H2v-7"/><circle cx="12" cy="12" r="4"/></svg>Выбрать маршрут
+                </a>
+              </div>
+            </div>
             <button type="button" class="launch" hidden aria-haspopup="dialog" aria-label="Сжать сайт: Горизонт"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 14H2V2h19v4M8 14v4m-4 0h8"/><rect x="15" y="8" width="7" height="10" rx="1"/></svg>Сжать сайт</button>
           </article>
         </div>
@@ -151,10 +193,8 @@
   <dialog class="studio" aria-labelledby="studio-title">
     <div class="studio-top">
       <h2 id="studio-title">Сожми сайт</h2>
-      <span class="choose">
-        <select id="demo-picker" aria-label="Проект"></select>
-        <svg aria-hidden="true" viewBox="0 0 16 10"><path d="m1 1 7 7 7-7" stroke="currentColor" fill="none" stroke-width="2"/></svg>
-      </span>
+      <span class="current-title" aria-live="polite"></span>
+      <div id="demo-picker" role="group" aria-label="Выберите проект"></div>
       <button type="button" class="studio-pick" aria-pressed="false" hidden></button>
       <a class="standalone" href="demos/auto-care/" target="_blank" rel="noopener">Открыть сайт</a>
       <button class="dismiss" type="button" aria-label="Закрыть просмотр" autofocus>

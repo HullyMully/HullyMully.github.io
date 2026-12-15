@@ -12,8 +12,8 @@
 <meta content="website" property="og:type"/>
 <meta content="assets/images/hero-coast.webp" property="og:image"/>
 <link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
-<link href="styles.css" rel="stylesheet"/>
-<script>document.documentElement.classList.add('nav-js')</script><script defer src="script.js"></script><script defer src="atlas.js"></script>
+<link href="styles.css?v=flight" rel="stylesheet"/>
+<script>document.documentElement.classList.add('nav-js')</script><script defer src="script.js?v=flight"></script><script defer src="atlas.js?v=flight"></script>
 <meta content="noindex, nofollow" name="robots"/>
   <script defer src="../../assets/metrics.js" data-page="horizon"></script>
 </head>
@@ -48,10 +48,7 @@
 <div class="hero-footer"><span>ТУРЫ · ОТЕЛИ · АВИАБИЛЕТЫ</span><span><a href="#requestForm">Указать свои даты</a></span></div>
 </section>
 <section id="route" class="atlas" hidden aria-labelledby="atlasTitle">
-  <div class="atlas-copy">
-    <h2 id="atlasTitle">Куда летим<span>?</span></h2>
-    <div class="atlas-ticket">
-      <label>Откуда
+  <div hidden>
         <select id="port">
           <option value="Москва" data-ll="55.75 37.62">Москва</option>
           <option value="Санкт-Петербург" data-ll="59.94 30.31">Санкт-Петербург</option>
@@ -60,8 +57,6 @@
           <option value="Омск" data-ll="54.99 73.37">Омск</option>
           <option value="Новосибирск" data-ll="55.03 82.92">Новосибирск</option>
         </select>
-      </label>
-      <label>Куда
         <select id="landing">
           <option value="Турция" data-ll="36.89 30.71">Анталья, Турция</option>
           <option value="Египет" data-ll="27.26 33.81">Хургада, Египет</option>
@@ -70,20 +65,32 @@
           <option value="Китай" data-ll="31.23 121.47">Шанхай, Китай</option>
           <option value="ОАЭ" data-ll="25.2 55.27">Дубай, ОАЭ</option>
         </select>
-      </label>
-    </div>
-    <div class="atlas-stats">
-      <output for="port landing" id="tripDistance"></output>
-      <span>По прямой<br/>между городами</span>
+  </div>
+  <h2 id="atlasTitle">Куда летим<span>?</span></h2>
+  <div class="atlas-ticket">
+    <h3 id="departureTitle">Город вылета</h3>
+    <div id="originKeys" role="group" aria-labelledby="departureTitle"></div>
+  </div>
+  <div class="atlas-map">
+    <canvas id="earth" aria-hidden="true"></canvas>
+    <div id="arrivalKeys" role="group" aria-label="Выберите город на глобусе"></div>
+  </div>
+  <div class="atlas-result">
+    <div class="atlas-stats" role="status" aria-atomic="true">
+      <div class="map-inset"><img id="postcard" alt="" loading="lazy" src="assets/images/destination-thailand.webp" width="520" height="650"/></div>
+      <div class="atlas-place">
+        <h3 id="arrivalCity"></h3>
+        <span id="arrivalCountry"></span>
+      </div>
+      <div class="atlas-distance">
+        <output for="port landing" id="tripDistance"></output>
+        <span>По прямой</span>
+      </div>
     </div>
     <div class="atlas-actions">
       <a href="#requestForm" id="routeApply" class="btn btn-dark">Выбрать маршрут</a>
       <a href="#day" class="day-link">План на день</a>
     </div>
-  </div>
-  <div class="atlas-map" aria-hidden="true">
-    <canvas id="earth"></canvas>
-    <div class="map-inset"><img id="postcard" alt="" loading="lazy" src="assets/images/destination-thailand.webp" width="520" height="650"/></div>
   </div>
 </section>
 <section aria-labelledby="introTitle" class="intro paper-band section-pad" id="intro">

@@ -13,8 +13,8 @@
 <link href="assets/fonts/fonts.css" rel="stylesheet"/>
 <link as="image" href="assets/img/hero-architecture.webp" media="(min-width: 641px)" rel="preload"/><link as="image" href="assets/img/hero-architecture-mobile.webp" media="(max-width: 640px)" rel="preload"/>
 <link href="assets/img/favicon.svg" rel="icon" type="image/svg+xml"/>
-<link href="assets/css/styles.css?v=brief2" rel="stylesheet"/>
-<script>document.documentElement.classList.add('nav-js')</script><script defer="" src="assets/js/main.js?v=brief2"></script>
+<link href="assets/css/styles.css?v=space3" rel="stylesheet"/>
+<script>document.documentElement.classList.add('nav-js')</script><script defer="" src="assets/js/main.js?v=space3"></script>
 <meta content="noindex, nofollow" name="robots"/>
   <script defer src="../../assets/metrics.js" data-page="forma"></script>
 </head>
@@ -52,10 +52,16 @@
   <h2 id="light-title">Одна гостиная. <em>Разный свет.</em></h2>
   <div class="lighting-crop">
     <div class="lighting-scene">
-      <img src="assets/img/portfolio-walnut-lounge-1536.webp" srcset="assets/img/portfolio-walnut-lounge-640.webp 640w, assets/img/portfolio-walnut-lounge-960.webp 960w, assets/img/portfolio-walnut-lounge-1536.webp 1536w" sizes="(max-width: 760px) 135vw, 90vw" loading="lazy" decoding="async" width="1536" height="1024" alt="Гостиная со стеллажами из ореха, стенами из известняка и торшером у окна"/>
+      <img src="assets/img/portfolio-walnut-lounge-1536.webp" srcset="assets/img/portfolio-walnut-lounge-640.webp 640w, assets/img/portfolio-walnut-lounge-960.webp 960w, assets/img/portfolio-walnut-lounge-1536.webp 1536w" sizes="(max-width: 640px) 185vw, 140vw" loading="lazy" decoding="async" width="1536" height="1024" alt="Гостиная со стеллажами из ореха, стенами из известняка и торшером у окна"/>
       <div class="light-sunset" aria-hidden="true"></div>
       <div class="light-night" aria-hidden="true"></div>
       <div class="light-bounce" aria-hidden="true"></div>
+    </div>
+    <div class="room-controls" role="group" aria-label="Ракурс гостиной" hidden>
+      <button type="button" class="room-home" aria-pressed="true" hidden>Общий план</button>
+      <button type="button" class="room-pin" aria-pressed="false" data-view="shelf"><i aria-hidden="true"></i><span>Стеллаж</span></button>
+      <button type="button" class="room-pin" aria-pressed="false" data-view="sofa"><i aria-hidden="true"></i><span>Диван</span></button>
+      <button type="button" class="room-pin" aria-pressed="false" data-view="lamp"><i aria-hidden="true"></i><span>Торшер</span></button>
     </div>
   </div>
   <div class="lighting-console" hidden>
@@ -183,15 +189,16 @@
       </div>
     </div>
     <form class="brief-form" id="brief-form" method="dialog">
-      <label>Услуга
-        <select name="service">
+      <div class="brief-services" role="group" aria-label="Услуга">
+        <span>Услуга</span>
+        <select aria-label="Услуга" name="service">
           <option value="">Нужна консультация</option>
           <option>Архитектурное проектирование</option>
           <option>Дизайн интерьеров</option>
           <option>Комплектация проекта</option>
           <option>Авторское сопровождение</option>
         </select>
-      </label>
+      </div>
       <label>О проекте<textarea name="message" maxlength="1600" placeholder="Например, квартира 68 м². Нужны кабинет и большая кухня для встреч с друзьями." rows="3"></textarea></label>
       <button class="form-submit" type="submit">Скопировать бриф</button>
       <p aria-live="polite" class="form-state" role="status"></p>
