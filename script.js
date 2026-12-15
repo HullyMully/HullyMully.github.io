@@ -76,7 +76,7 @@
   const narrow = matchMedia('(max-width:760px)');
   const still = matchMedia('(prefers-reduced-motion:reduce)');
   const phone = 390, desktop = 1440;
-  let width, frame, scene, drag, raf, timer, alignFrame;
+  let width, frame, scene, drag, raf, timer, alignFrame, originY;
   const symbol = document.querySelector('.orbit').cloneNode(true);
   symbol.removeAttribute('class');
   grip.append(symbol);
@@ -195,6 +195,7 @@
     launch.hidden = false;
     launch.addEventListener('click', e => {
       studio.classList.toggle('from-key',!e.detail);
+      originY = window.scrollY;
       studio.showModal();
       width = narrow.matches ? phone : desktop;
       mount(index);
@@ -203,13 +204,14 @@
   picker.addEventListener('change',()=>mount(+picker.value));
   presets.forEach(button=>button.addEventListener('click',e=>resize(+button.dataset.size,!!e.detail)));
   function dismiss() {
-    studio.close();
+    if (studio.open) studio.close();
     end();
     closeFrame();
+    if (window.scrollY !== originY) window.scrollTo({top:originY,behavior:'instant'});
   }
   get('.dismiss').addEventListener('click',dismiss);
   studio.addEventListener('close', () => {
-    if (!studio.open) {end();closeFrame();}
+    if (!studio.open && frame) dismiss();
   });
   function end() {
     if (drag && studio.open) align();
