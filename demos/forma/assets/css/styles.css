@@ -684,3 +684,63 @@ body{
   .lighting-console:not([hidden]) {padding-top:7px}
   .lighting-copy {min-height:4.8em;margin-top:0}
 }
+
+/* Material studies. Both halves of a swatch are sampled from the room itself. */
+.palette:not([hidden]) {display:grid;grid-template-areas:'head' 'room' 'desk';padding-block:clamp(38px,4vw,82px) clamp(56px,8vw,130px);border-top:1px solid var(--line)}
+.palette-head {grid-area:head;display:flex;align-items:baseline;justify-content:space-between;gap:15px;margin-bottom:clamp(20px,2.4vw,38px)}
+.palette-head h2 {margin:0;font:400 clamp(44px,5.4vw,106px)/1.02 var(--body);letter-spacing:-.06em}
+.palette-head em {font:italic 500 1.15em/1 var(--serif);color:#f1a07b;letter-spacing:-.046em}
+.palette-add {display:inline-flex;align-items:center;min-height:44px;border-bottom:1px solid #f1a07b;font-size:clamp(14px,1.12vw,18px)}
+.palette-room {grid-area:room;position:relative;isolation:isolate;overflow:hidden;background:var(--bg2);width:100%;height:clamp(280px,min(44vw,48svh),800px)}
+.palette-room img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;visibility:hidden}
+.palette-room img:first-child {object-position:50% 62%}
+.palette-room img:nth-child(2) {object-position:50% 70%}
+.palette-room img:nth-child(3) {object-position:50% 77%}
+.palette-room img.selected {visibility:visible}
+.palette-desk {grid-area:desk;display:flex;gap:7%;align-items:center;justify-content:space-between;margin-top:clamp(26px,3vw,60px)}
+.palette-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,40px);flex:0 0 52%}
+.palette-options button {padding:0 0 11px;text-align:left;min-width:0;background:none;color:var(--fog);font-size:clamp(14px,1.12vw,20px);line-height:1.35;border:0;border-bottom:1px solid var(--line)}
+.palette-options button[aria-pressed=true] {border-color:#f1a07b;color:#f1a07b}
+.palette-specimen {display:block;position:relative;height:clamp(58px,6.6vw,114px);margin:0 0 16px}
+.palette-specimen::before,.palette-specimen::after {
+  content:"";position:absolute;top:0;width:63%;height:100%;background-image:var(--scene);
+  box-shadow:inset 0 0 0 1px #fff2,0 2px 0 #5d4434,0 8px 15px #0005;
+  transition:transform .38s var(--ease)
+}
+.palette-specimen::before {left:0;background-size:var(--grain);background-position:var(--wood)}
+.palette-specimen::after {right:0;background-size:var(--size);background-position:var(--stone)}
+.palette-options button:nth-child(1) {--scene:url(../img/sample-interior-living.webp);--grain:550%;--wood:39% 27%;--size:620%;--stone:3% 29%}
+.palette-options button:nth-child(2) {--scene:url(../img/portfolio-courtyard-dining-1536.webp);--grain:1620%;--wood:25% 60%;--size:400%;--stone:94% 16%}
+.palette-options button:nth-child(3) {--scene:url(../img/sample-interior-partition.webp);--grain:230%;--wood:21% 36%;--size:400%;--stone:99% 54%}
+.palette-options button[aria-pressed=true] .palette-specimen::before {transform:translate(1%,-6%) rotate(-5deg)}
+.palette-options button[aria-pressed=true] .palette-specimen::after {transform:translate(-3%,-11%) rotate(5deg)}
+.palette-caption {font:500 clamp(23px,2.2vw,42px)/1.14 var(--serif);margin:0;color:var(--paper);max-width:29ch;text-wrap:pretty}
+@media (hover:hover) and (pointer:fine) {
+  .palette-add:hover {color:#f1a07b}
+  .palette-options button:not([aria-pressed=true]):hover .palette-specimen::after {transform:translateX(4%) rotate(2deg)}
+}
+@media(max-width:900px) {
+  .palette:not([hidden]) {grid-template-areas:'head' 'room' 'desk' 'add'}
+  .palette-head {display:contents}
+  .palette-head h2 {grid-area:head;margin-bottom:22px;font-size:clamp(35px,8.5vw,56px)}
+  .palette-add {grid-area:add;justify-self:start;margin-top:10px}
+  .palette-room {height:auto;aspect-ratio:1.58}
+  .palette-desk {display:block}
+  .palette-options {margin-bottom:20px}
+  .palette-options button {font-size:clamp(14px,2vw,18px);text-wrap:balance}
+  .palette-caption {max-width:42ch;min-height:3.42em}
+}
+@media(max-width:600px) {
+  .palette-room {width:auto;aspect-ratio:1.25;margin-inline:calc(-1 * var(--gutter))}
+  .palette-room img:first-child {object-position:4% center}
+  .palette-room img:nth-child(2) {object-position:61% center}
+  .palette-room img:nth-child(3) {object-position:82% center}
+  .palette-head h2 {font-size:clamp(27px,8.35vw,48px);margin-bottom:18px}
+  .palette:not([hidden]) {padding-top:24px}
+  .palette-add {margin-top:0}
+  .palette-options {align-items:stretch}
+  .palette-options button {display:flex;flex-direction:column;align-items:stretch;font-size:clamp(13px,3.8vw,17px)}
+  .palette-specimen {height:13vw}
+  .palette-caption {font-size:clamp(21px,5.5vw,26px);min-height:4.56em}
+}
+@media (prefers-reduced-motion:reduce) {.palette-specimen::before,.palette-specimen::after {transition:none}}

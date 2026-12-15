@@ -230,3 +230,84 @@
     catch{status.textContent='Текст обращения подготовлен ниже. Скопируйте его вручную.'}
   });
 })();
+
+// Open the next interior through a bank of timber fins. A single clipped
+// photo instead of a copy per fin keeps the transition lightweight on mobile.
+(() => {
+  const panel = document.querySelector('#palette');
+  if (!panel) return;
+  const rooms = [...panel.querySelectorAll('.palette-room img')];
+  const options = [...panel.querySelectorAll('.palette-options button')];
+  const caption = panel.querySelector('.palette-caption');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let active = 0, visible = 0, sequence = 0, motion;
+  const fins = time => {
+    const points = [];
+    for (let i=0; i<8; i++) {
+      const x = i * 12.5;
+      const edge = x + 12.5 * Math.max(0,Math.min(1,(time - i*.04)/.72));
+      points.push(x+'% 0%', x+'% 100%', edge+'% 100%', edge+'% 0%');
+    }
+    return 'polygon('+points.join(',')+')';
+  };
+  function display(index, token) {
+    if (sequence !== token) return;
+    if (motion) motion.cancel();
+    const previous = rooms[visible], next = rooms[index];
+    rooms.forEach(room => {
+      room.classList.toggle('selected', room === next);
+      room.style.zIndex = '';
+      room.setAttribute('aria-hidden',String(room !== next));
+    });
+    visible = index;
+    if (next === previous || reduced.matches || !next.animate) return;
+    previous.classList.add('selected');
+    next.style.zIndex = '1';
+    motion = next.animate([0,.28,.72,1].map(offset => ({offset,clipPath:fins(offset)})),
+      {duration:640,easing:'cubic-bezier(.36,.04,.16,1)'});
+    motion.onfinish = () => {
+      if (next === rooms[visible]) previous.classList.remove('selected');
+    };
+  }
+  function select(index) {
+    active = index;
+    const token = ++sequence, photo = rooms[index];
+    options.forEach((option,i) => option.setAttribute('aria-pressed',String(i === index)));
+    caption.textContent = options[index].dataset.caption;
+    if (photo.complete && photo.naturalWidth) display(index,token);
+    else {
+      photo.loading = 'eager';
+      photo.addEventListener('load',() => display(index,token),{once:true});
+      photo.addEventListener('error',() => {
+        if (sequence === token) caption.textContent = 'Не удалось загрузить интерьер. Выберите другой образец.';
+      },{once:true});
+    }
+  }
+  options.forEach((button,index) => {
+    button.addEventListener('click',() => select(index));
+    button.addEventListener('keydown',event => {
+      if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+      event.preventDefault();
+      const neighbor = (index + (event.key === 'ArrowRight' ? 1 : -1) + options.length) % options.length;
+      options[neighbor].focus();
+      select(neighbor);
+    });
+  });
+  let added = '';
+  panel.querySelector('.palette-add').addEventListener('click',() => {
+    const form = document.querySelector('#brief-form');
+    const message = form.elements.message;
+    const line = 'Мне нравится сочетание «'+ options[active].textContent.trim() +'».';
+    const lines = message.value.split('\n').filter(item => !added || item !== added);
+    if (!lines.includes(line)) {
+      const text = lines.join('\n');
+      message.value = text + (text && !text.endsWith('\n') ? '\n' : '') + line;
+      added = line;
+    }
+    form.querySelector('.form-output').hidden = true;
+    form.querySelector('.form-state').textContent = 'Добавлено: '+options[active].textContent.trim()+'.';
+  });
+  caption.textContent = options[0].dataset.caption;
+  display(0,sequence);
+  panel.hidden = false;
+})();

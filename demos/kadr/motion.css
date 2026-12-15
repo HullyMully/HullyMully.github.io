@@ -120,3 +120,51 @@
 @media (prefers-reduced-motion: reduce) {
   .cut button {transition: none; transform: none;}
 }
+
+/* A transparent multiplane animation stand: one scene, three depths. */
+.cels {background:#211634; color:var(--paper); overflow:hidden; padding:clamp(44px,6vw,104px) 0}
+.cels-layout {display:grid; grid-template-columns: minmax(0,1.9fr) minmax(0,1fr); grid-template-rows:1fr auto; align-items:end; column-gap:3.5%}
+.cels-text {grid-column:2}
+.cels-text h2 {text-transform:uppercase; font:800 clamp(30px,3.95vw,69px)/1.07 var(--display); letter-spacing:-.028em; margin:0}
+.cels-text em {color:var(--acid); font-style:normal}
+.cels-text p {font:600 clamp(15px,1.2vw,20px)/1.55 var(--font); max-width:32ch; color:#e7defd; margin:24px 0}
+.cels-actions {grid-column:2; align-self:start; display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; padding-bottom:12%}
+.cels-actions button[hidden] {display:none}
+.cels-actions .btn {min-width:224px;color:#211634;background:var(--acid)}
+.cels-actions .btn:hover {background:var(--paper)}
+.cels-actions a {font-weight:700; font-size:15px; padding:12px 0; text-decoration:underline; text-underline-offset:5px}
+.cels-actions :focus-visible {outline:3px solid var(--acid); outline-offset:4px}
+.cels-stage {
+  grid-column:1; grid-row:1/3; align-self:center;
+  position:relative; isolation:isolate; aspect-ratio:1.55;
+  background-image:radial-gradient(#d3c7fc38 1px,transparent 1.3px);
+  background-size:18px 18px; background-position:center;
+}
+.cels-plane {
+  position:absolute; width:70%; aspect-ratio:640/500; left:15%; top:7.6171875%;
+  box-shadow:0 0 0 1px #ffffff42; border-radius:4%; overflow:hidden;
+  transform:perspective(max(680px,95vw)) translate(0,0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1);
+  transition:transform .75s var(--ease),background-color .42s var(--ease),box-shadow .42s var(--ease);
+}
+.cels-space {--x:-40%;--y:-13%;transition-delay:50ms}
+.cels-subject {--x:0%;--y:0%;transition-delay:25ms}
+.cels-trail {--x:37%;--y:13%}
+.cels-plane svg {width:100%;height:100%;display:block}
+.cels-subject img {position:absolute; left:0; top:4%; width:100%; height:92%; object-fit:contain; transform:rotate(12deg)}
+.cels.is-open .cels-plane {
+  transform:perspective(max(680px,95vw)) translate(var(--x),var(--y)) rotateX(12deg) rotateY(-34deg) rotateZ(-5deg) scale(.64);
+  background-color:#c4acff17;
+  box-shadow:0 0 0 2px #e6deff99,inset 0 0 0 5px #f4edff12,0 30px 60px #10092055;
+}
+.cels.is-open .cels-space {transition-delay:0ms}
+.cels.is-open .cels-trail {transition-delay:50ms}
+@media (max-width:900px){
+  .cels-layout {grid-template-columns:1fr;grid-template-rows:auto;gap:18px;width:min(92%,660px)}
+  .cels-text,.cels-stage,.cels-actions {grid-area:auto;text-align:center}
+  .cels-text h2 {font-size:clamp(24px,6.65vw,44px)}
+  .cels-text br {display:none}
+  .cels-text p {max-width:38ch; margin:14px auto 0}
+  .cels-actions {padding:0;justify-content:center}
+  .cels-actions .btn {width:auto;min-width:202px;padding-inline:15px;flex:none}
+}
+@media(prefers-reduced-motion:reduce){.cels-plane{transition:none}}

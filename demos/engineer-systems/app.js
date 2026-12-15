@@ -624,3 +624,31 @@ reducedMotion.addEventListener('change', () => {
   queueRender();
 });
 queueRender();
+
+// One active branch is always enough to keep the two buildings connected.
+(() => {
+  const net = document.getElementById('network');
+  const reports = {
+    open: 'Вода поступает по обеим веткам.',
+    high: 'Верхняя ветка закрыта. Вода идёт по нижней.',
+    low: 'Нижняя ветка закрыта. Вода идёт по верхней.'
+  };
+  const update = () => {
+    const mode = net.querySelector(':checked').value;
+    net.dataset.closed = mode;
+    net.querySelector('.net-report').textContent = reports[mode];
+  };
+  net.hidden = false;
+  update();
+  net.addEventListener('change', update);
+  // Valve hit regions mirror the native, keyboard-accessible selector.
+  net.querySelectorAll('[data-branch]').forEach(valve => {
+    valve.addEventListener('click', () => {
+      const mode = net.dataset.closed === valve.dataset.branch ? 'open' : valve.dataset.branch;
+      net.querySelector('input[value="' + mode + '"]').click();
+    });
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => net.classList.toggle('is-visible', entry.isIntersecting)).observe(net);
+  } else net.classList.add('is-visible');
+})();

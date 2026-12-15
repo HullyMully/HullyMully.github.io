@@ -200,3 +200,74 @@ function initCareMap() {
   services.classList.add('with-map');
 }
 initCareMap();
+
+// Work in photo coordinates rather than page coordinates: the magnified
+// image stays registered with the base image as it moves beneath the lens.
+function initOptics() {
+  const stage = document.querySelector('#details .lens-stage');
+  const controls = document.querySelector('.optic-controls');
+  if (!stage || !controls || !CSS.supports('clip-path','circle(10px at 50% 50%)')) return;
+  const glass = stage.querySelector('.optic-glass');
+  const ring = stage.querySelector('.optic-ring');
+  const photo = stage.querySelector('img').cloneNode();
+  photo.alt = '';
+  glass.querySelector('.optic-zoom').append(photo);
+  let x = .35, y = .32, frame = 0;
+  let point = null;
+  function update() {
+    frame = 0;
+    const rect = stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    if (point) {
+      x = (point.x - rect.left) / rect.width;
+      y = (point.y - rect.top) / rect.height;
+      point = null;
+    }
+    const r = Math.min(140,rect.width * .225,rect.height * .29);
+    const edge = r + 7;
+    x = clamp(x,edge / rect.width,1 - edge / rect.width);
+    y = clamp(y,edge / rect.height,1 - edge / rect.height);
+    stage.style.setProperty('--lens-r',r+'px');
+    stage.style.setProperty('--lens-x',x*rect.width+'px');
+    stage.style.setProperty('--lens-y',y*rect.height+'px');
+  }
+  function queue() { if (!frame) frame = requestAnimationFrame(update); }
+  function trackPointer(event) {
+    if (!event.isPrimary || !stage.classList.contains('is-optical')) return;
+    point = {x:event.clientX,y:event.clientY};
+    stage.classList.add('inspected');
+    queue();
+  }
+  function magnify(zoom) {
+    controls.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed',String(+button.dataset.zoom === zoom)));
+    stage.style.setProperty('--lens-zoom',zoom);
+    stage.classList.toggle('is-optical',zoom > 1);
+    stage.tabIndex = zoom > 1 ? 0 : -1;
+    ring.hidden = glass.hidden = stage.querySelector('.optic-tip').hidden = zoom === 1;
+    stage.setAttribute('aria-label',zoom > 1 ? 'Лупа, увеличение '+zoom+'×. Двигайте стрелками.' : 'Автомобиль без увеличения');
+    queue();
+  }
+  controls.addEventListener('click',event => {
+    const button = event.target.closest('button');
+    if (button) magnify(+button.dataset.zoom);
+  });
+  stage.setAttribute('role','group');
+  stage.addEventListener('pointermove',trackPointer,{passive:true});
+  stage.addEventListener('pointerdown',trackPointer,{passive:true});
+  stage.addEventListener('keydown',event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || !stage.classList.contains('is-optical')) return;
+    const direction = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[event.key];
+    if (!direction) return;
+    event.preventDefault();
+    point = null;
+    x += direction[0]*.05;
+    y += direction[1]*.05;
+    stage.classList.add('inspected');
+    queue();
+  });
+  if ('ResizeObserver' in window) new ResizeObserver(queue).observe(stage);
+  else addEventListener('resize',queue);
+  controls.hidden = false;
+  magnify(2);
+}
+initOptics();

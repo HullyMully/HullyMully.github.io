@@ -411,3 +411,84 @@
     frame.append(layer);
   }
 })();
+
+/* No publication or storage: these edits live only in this preview. */
+(() => {
+  const panel = document.querySelector('#editor');
+  if (!panel) return;
+  const live = panel.querySelector('.edit-live');
+  const shots = [...panel.querySelectorAll('.edit-shots button')];
+  const title = panel.querySelector('#edit-name');
+  const rate = panel.querySelector('#edit-rate');
+  const name = live.querySelector('.edit-title');
+  const output = live.querySelector('output');
+  const [less, more] = panel.querySelectorAll('.edit-rate button');
+  const reset = panel.querySelector('.edit-end button');
+  const motion = matchMedia('(prefers-reduced-motion:no-preference)');
+  const format = new Intl.NumberFormat('ru-RU');
+  const brand = live.querySelector('.edit-brand');
+  let selected = 0;
+  let activeCover;
+
+  // Share each decoded thumbnail with its cover. Keep the old photo underneath until ready.
+  const covers = shots.map((button, index) => {
+    const cover = button.querySelector('img').cloneNode();
+    cover.className = 'edit-shot';
+    cover.style.visibility = 'hidden';
+    cover.addEventListener('load', () => {
+      if (selected === index) show(cover);
+    }, {once:true});
+    live.prepend(cover);
+    return cover;
+  });
+  function show(cover) {
+    if (!cover.naturalWidth || activeCover === cover) return;
+    const previous = activeCover;
+    activeCover = cover;
+    previous?.getAnimations?.().forEach(animation => animation.cancel());
+    cover.style.visibility = 'visible';
+    live.insertBefore(cover, brand);
+    if (motion.matches && cover.animate && previous) {
+      cover.animate([{clipPath:'ellipse(0% 0% at 50% 50%)'},{clipPath:'ellipse(86% 76% at 50% 50%)'}],
+        {duration:400, easing:'cubic-bezier(.33,.1,.23,1)'});
+    }
+  }
+  function update() {
+    name.textContent = title.value.trim() || title.placeholder;
+    output.value = rate.value ? format.format(+rate.value) + ' ₽' : 'По запросу';
+    less.disabled = +rate.value <= 0;
+    more.disabled = +rate.value >= 999999;
+    reset.disabled = !selected && title.value === title.defaultValue && rate.value === rate.defaultValue;
+  }
+  function select(index) {
+    selected = index;
+    shots.forEach((button, i) => button.setAttribute('aria-pressed',String(i===index)));
+    show(covers[index]);
+    update();
+  }
+  function adjust(step) {
+    rate.value = Math.max(0, Math.min(999999, +rate.value + step));
+    update();
+    if (motion.matches && output.animate) {
+      output.getAnimations().forEach(animation => animation.cancel());
+      output.animate([{transform:'translateY(' + Math.sign(step)*6 + 'px)', opacity:.7}, {transform:'none',opacity:1}],
+        {duration:180, easing:'cubic-bezier(.2,.8,.2,1)'});
+    }
+  }
+  less.addEventListener('click', () => adjust(-100));
+  more.addEventListener('click', () => adjust(100));
+  title.addEventListener('input', update);
+  rate.addEventListener('input', () => {
+    const value = rate.value.replace(/\D/g,'').replace(/^0+(?=\d)/,'');
+    if (value !== rate.value) rate.value = value.slice(0,6);
+    update();
+  });
+  shots.forEach((button,i) => button.addEventListener('click', () => select(i)));
+  reset.addEventListener('click', () => {
+    title.value = title.defaultValue;
+    rate.value = rate.defaultValue;
+    select(0);
+  });
+  panel.hidden = false;
+  select(0);
+})();

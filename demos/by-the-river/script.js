@@ -408,3 +408,30 @@ if (dayDial) {
   window.addEventListener('pointercancel', release);
   window.addEventListener('pointerup', release);
 }
+
+// Selecting a table changes the view and links to the matching section, never reserves a seat.
+(() => {
+  const seat = document.getElementById('tables');
+  if (!seat) return;
+  const inputs = [...seat.querySelectorAll('input')];
+  const photos = seat.querySelectorAll('img');
+  const label = seat.querySelector('.seat-caption p');
+  const destination = seat.querySelector('.seat-caption a');
+  const links = [['menu.html','Меню ресторана'],['menu.html#bar-menu','Меню бара'],['banquets.html','Банкеты'],['menu.html','Меню ресторана']];
+  function showTable() {
+    const next = inputs.findIndex(input => input.checked);
+    photos.forEach((photo,i) => {
+      photo.classList.toggle('seat-active', next === i);
+      photo.setAttribute('aria-hidden', String(next !== i));
+    });
+    label.textContent = inputs[next].value;
+    [destination.href,destination.textContent] = links[next];
+    if (!reduced.matches && label.animate) {
+      label.getAnimations().forEach(animation => animation.cancel());
+      label.animate([{transform:'translateY(6px)',opacity:0},{transform:'none',opacity:1}], {duration:320,easing:'cubic-bezier(.16,1,.3,1)'});
+    }
+  }
+  seat.hidden = false;
+  showTable();
+  seat.addEventListener('change', showTable);
+})();

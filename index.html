@@ -92,6 +92,32 @@
           <p>В админ-панели вы сами сможете менять цены и фотографии. Если заявки удобнее получать в чате, подключу Telegram-бота.</p>
         </div>
       </section>
+      <section id="editor" aria-labelledby="editor-title" hidden>
+        <div class="edit-panel">
+          <h2 id="editor-title">Попробуйте админку</h2>
+          <div class="edit-shots" role="group" aria-label="Обложка услуги">
+            <button type="button" aria-label="Полировка кузова" aria-pressed="true"><img src="demos/auto-care/assets/polishing-sport-1080w.webp" loading="lazy" alt=""></button>
+            <button type="button" aria-label="Мойка автомобиля" aria-pressed="false"><img src="demos/auto-care/assets/gallery-wash-1080w.webp" loading="lazy" alt=""></button>
+            <button type="button" aria-label="Уход за салоном" aria-pressed="false"><img src="demos/auto-care/assets/gallery-interior-1080w.webp" loading="lazy" alt=""></button>
+          </div>
+          <label for="edit-name">Услуга</label>
+          <input id="edit-name" value="Полировка кузова" maxlength="28" autocomplete="off" placeholder="Название услуги">
+          <label for="edit-rate">Цена, ₽</label>
+          <div class="edit-rate">
+            <button type="button" aria-label="Уменьшить цену на 100 рублей">−</button>
+            <input id="edit-rate" value="5400" inputmode="numeric" autocomplete="off" placeholder="Цена">
+            <button type="button" aria-label="Увеличить цену на 100 рублей">+</button>
+          </div>
+          <div class="edit-end"><span>Правки видны только вам.</span><button type="button" disabled>Сбросить</button></div>
+        </div>
+        <div class="edit-live">
+          <img class="edit-brand" src="demos/auto-care/assets/logo.svg" alt="Auto Care" loading="lazy" width="480" height="110">
+          <div class="edit-caption">
+            <span class="edit-title"></span>
+            <output for="edit-rate"></output>
+          </div>
+        </div>
+      </section>
     </main>
     <footer id="contact">
       <h2>Обсудим сайт?</h2>

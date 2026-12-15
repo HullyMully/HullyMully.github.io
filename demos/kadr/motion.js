@@ -127,3 +127,30 @@
   fit();
   if (!reduced.matches && stage.getBoundingClientRect().bottom > 0) run();
 })();
+
+(() => {
+  const section = document.getElementById('layers');
+  if (!section) return;
+  const toggle = section.querySelector('button');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  let opened = true;
+  function setOpen(value) {
+    opened = value;
+    section.classList.toggle('is-open', opened);
+    toggle.textContent = opened ? 'Собрать кадр' : 'Разобрать на слои';
+  }
+  toggle.hidden = false;
+  setOpen(true);
+  toggle.addEventListener('click', () => setOpen(!opened));
+  if ('IntersectionObserver' in window && !reduced.matches) {
+    // Let the viewer see the finished composition before lifting the acetate.
+    setOpen(false);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      setOpen(true);
+    }, {threshold:.48});
+    observer.observe(section.querySelector('.cels-stage'));
+    toggle.addEventListener('click', () => observer.disconnect(), {once:true});
+  }
+})();

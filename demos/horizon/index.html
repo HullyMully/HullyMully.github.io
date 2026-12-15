@@ -98,7 +98,29 @@
 </div>
 <div class="destination-foot"><span>НАЖМИТЕ НА СТРАНУ, ЧТОБЫ ВЫБРАТЬ ЕЁ В ЗАЯВКЕ</span><span class="thin-progress"><i id="galleryProgress"></i></span></div>
 </section>
-<section aria-labelledby="passageTitle" class="visual-passage"><div aria-hidden="true" class="passage-image"><img alt="" loading="lazy" src="assets/images/journal-sea.webp" width="800" height="510" sizes="(max-width: 650px) 100vw, (max-width: 1000px) 65vw, 760px" srcset="assets/images/journal-sea-640w.webp 640w, assets/images/journal-sea.webp 800w"/></div><div class="passage-overlay"></div><div class="passage-content"><span class="mini-label light reveal">ИНОГДА НУЖНО ПРОСТО УЕХАТЬ</span><h2 class="passage-title reveal" id="passageTitle">СМЕНИ<br/>ГОРИЗОНТ.</h2><span class="passage-caption">ПОЕЗДКА, КОТОРУЮ ВЫБИРАЕТЕ ВЫ</span></div></section>
+<section id="day" class="day" hidden aria-labelledby="dayTitle">
+  <div class="day-inner">
+    <h2 id="dayTitle">Один день<br>в отпуске<span>.</span></h2>
+    <div class="day-stack" aria-hidden="true"></div>
+    <div class="day-details">
+      <div class="day-actions">
+        <button type="button" class="day-prev" aria-label="Предыдущий город">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 3 6 10l8 7"/></svg>
+        </button>
+        <h3 aria-live="polite" aria-atomic="true"></h3>
+        <button type="button" class="day-next" aria-label="Следующий город">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m6 3 8 7-8 7"/></svg>
+        </button>
+      </div>
+      <dl>
+        <div><dt>Утро</dt><dd></dd></div>
+        <div><dt>День</dt><dd></dd></div>
+        <div><dt>Вечер</dt><dd></dd></div>
+      </dl>
+      <a id="dayApply" href="#requestForm" class="btn btn-dark">Добавить в пожелания</a>
+    </div>
+  </div>
+</section>
 <section aria-labelledby="servicesTitle" class="services paper-band section-pad" id="services">
 <div class="services-heading"><span class="mini-label reveal">ТОЛЬКО ТО, ЧТО НУЖНО</span><h2 class="section-heading reveal" id="servicesTitle">ВАРИАНТЫ<br/><em>ПУТЕШЕСТВИЯ</em></h2></div>
 <div class="services-layout"><div class="services-rows">
@@ -140,7 +162,7 @@
 </div>
 </section>
 <section aria-labelledby="requestTitle" class="request" id="request"><div aria-hidden="true" class="request-photo"><img alt="" loading="lazy" src="assets/images/journal-coast.webp" width="800" height="510" sizes="(max-width: 650px) 100vw, (max-width: 1000px) 65vw, 760px" srcset="assets/images/journal-coast-640w.webp 640w, assets/images/journal-coast.webp 800w"/></div><div class="request-dim"></div><div class="request-intro"><span class="mini-label light reveal">ПОДБОР ТУРА</span><h2 class="request-title reveal" id="requestTitle">ДАВАЙТЕ<br/>К МОРЮ<span>.</span></h2><p class="reveal">Или в город, который давно хотели увидеть. Начнём с ваших пожеланий.</p></div>
-<form class="request-form" id="requestForm" method="dialog"><div class="form-heading"><span>КАКОЙ ОТДЫХ ВАМ НУЖЕН?</span><p>Заполните детали. Сайт подготовит сообщение для туроператора.</p></div><div class="form-grid"><label><span>Направление</span><select id="destinationSelect" name="destination" required=""><option disabled="" selected="" value="">Выберите страну</option><option>Турция</option><option>Египет</option><option>Вьетнам</option><option>Таиланд</option><option>Китай</option><option>ОАЭ</option><option>Пока не решили</option></select></label><label><span>Формат</span><select name="format" required=""><option>Пакетный тур</option><option>Только отель</option><option>Только перелёт</option></select></label><label><span>Когда планируете?</span><input maxlength="100" name="dates" placeholder="Например, июнь 2027" required="" type="text"/></label><label><span>Количество человек</span><input max="30" min="1" name="travelers" required="" type="number" value="2"/></label><label><span>Город вылета</span><input maxlength="90" name="departure" placeholder="Например, ваш город" type="text"/></label><label><span>Бюджет</span><input maxlength="90" name="budget" placeholder="По желанию" type="text"/></label><label class="full" id="resortField" hidden><span>Город или курорт</span><input name="resort" type="text" maxlength="70"/></label><label class="full"><span>Что важно в поездке?</span><textarea maxlength="600" name="notes" placeholder="Море, экскурсии, отдых с детьми, любимый отель..." rows="2"></textarea></label></div><button class="btn btn-dark form-button" type="submit">Подготовить черновик</button><p class="form-note">Форма готовит текст для копирования. Данные остаются на странице.</p><div class="form-result" hidden="" id="formResult"><label for="resultText">Текст запроса</label><textarea id="resultText" readonly="" rows="9"></textarea><button class="btn btn-outline" id="copyButton" type="button">Скопировать текст</button><p aria-live="polite" id="copyStatus" role="status"></p></div></form>
+<form class="request-form" id="requestForm" method="dialog"><div class="form-heading"><span>КАКОЙ ОТДЫХ ВАМ НУЖЕН?</span><p>Заполните детали. Сайт подготовит сообщение для туроператора.</p></div><div class="form-grid"><label><span>Направление</span><select id="destinationSelect" name="destination" required=""><option disabled="" selected="" value="">Выберите страну</option><option>Турция</option><option>Египет</option><option>Вьетнам</option><option>Таиланд</option><option>Китай</option><option>ОАЭ</option><option>Пока не решили</option></select></label><label><span>Формат</span><select name="format" required=""><option>Пакетный тур</option><option>Только отель</option><option>Только перелёт</option></select></label><label><span>Когда планируете?</span><input maxlength="100" name="dates" placeholder="Например, июнь 2027" required="" type="text"/></label><label><span>Количество человек</span><input max="30" min="1" name="travelers" required="" type="number" value="2"/></label><label><span>Город вылета</span><input maxlength="90" name="departure" placeholder="Например, ваш город" type="text"/></label><label><span>Бюджет</span><input maxlength="90" name="budget" placeholder="По желанию" type="text"/></label><label class="full" id="resortField" hidden><span>Город или курорт</span><input name="resort" type="text" maxlength="70"/></label><div class="full day-wish" hidden><span></span><button type="button">Убрать план дня</button></div><label class="full"><span>Что важно в поездке?</span><textarea maxlength="600" name="notes" placeholder="Море, экскурсии, отдых с детьми, любимый отель..." rows="2"></textarea></label></div><button class="btn btn-dark form-button" type="submit">Подготовить черновик</button><p class="form-note">Форма готовит текст для копирования. Данные остаются на странице.</p><div class="form-result" hidden="" id="formResult"><label for="resultText">Текст запроса</label><textarea id="resultText" readonly="" rows="9"></textarea><button class="btn btn-outline" id="copyButton" type="button">Скопировать текст</button><p aria-live="polite" id="copyStatus" role="status"></p></div></form>
 </section>
 </main>
 <footer class="footer dark-band"><div class="footer-top"><span>ГОРИЗОНТ · ТУРИСТИЧЕСКОЕ АГЕНТСТВО</span><a href="#top">Наверх</a></div><a aria-label="Горизонт — вернуться наверх" class="footer-wordmark" href="#top">ГОРИЗОНТ</a><div class="footer-bottom"><span>Туры, отели и перелёты · демонстрация подбора</span><span>Фотографии — художественные визуализации, не реальные предложения туроператоров</span><span>© <span id="year">2026</span> Горизонт</span></div></footer>
