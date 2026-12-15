@@ -232,3 +232,117 @@ html:has(.studio[open]){overflow:hidden;scroll-behavior:auto}
  @media(hover:hover){.launch:hover svg{transform:translateX(-3px)}}
 }
 @keyframes aperture{from{clip-path:inset(0 42%)}to{clip-path:inset(0)}}
+
+/* "В мой проект": actions sit beside the demo link, never on top of it. */
+.pick,.picks-toggle,.picks-bar,.picks-stack,.picks-send,.picks-list li{display:flex;align-items:center}
+.pick{
+  min-height:44px;min-width:8.1em;justify-content:flex-start;gap:.45em;white-space:nowrap;
+  font-size:clamp(15px,1.15vw,22px);font-weight:600;align-self:center;flex:none
+}
+.pick svg{width:1.32em;color:var(--accent)}
+.pick[aria-pressed=false] :is(path:last-child,span:last-child),
+.pick[aria-pressed=true] :is(path:first-of-type,span:first-of-type){display:none}
+.pick[aria-pressed=true] circle{fill:currentColor}
+.pick[aria-pressed=true] path{stroke:white}
+[data-layout=grid] .sample{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr}
+[data-layout=grid] .work{grid-column:1/-1}
+[data-layout=grid] .launch{justify-self:start}
+[data-layout=grid] .pick{margin-top:5px;grid-column:2;justify-self:end}
+[data-layout=index] .pick{margin-left:clamp(14px,1.6vw,32px)}
+@media(min-width:941px) and (max-width:1220px){
+  [data-layout=index]{--preview:55%}
+  [data-layout=index] :is(.pick,.launch){font-size:14px;gap:5px}
+  [data-layout=index] h3{font-size:clamp(28px,2.95vw,36px)}
+}
+@media(max-width:940px){[data-layout=index] .pick{font-size:14px}}
+@media(max-width:500px){
+  [data-layout=index] .sample{display:grid;grid-template-columns:1fr auto}
+  [data-layout=index] .work{grid-column:1/-1}
+  [data-layout=index] .entry{flex-flow:row;align-items:center;padding-bottom:5px}
+  [data-layout=index] .entry span{text-align:right;max-width:43%}
+  [data-layout=index] :is(.launch,.pick){margin:0 0 7px}
+  [data-layout=index] .pick{grid-column:2}
+}
+@media(max-width:360px){[data-layout=grid] :is(.launch,.pick){font-size:14px}}
+html.has-picks{scroll-padding-bottom:calc(94px + env(safe-area-inset-bottom))}
+.has-picks .page{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.picks{
+  position:fixed;z-index:5;left:50%;transform:translateX(-50%);
+  bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column-reverse;
+  width:max-content;max-width:calc(100% - 24px);gap:8px;
+  font-size:16px;line-height:1.22;font-weight:600
+}
+.picks-bar,#picks-panel{box-shadow:0 1px 5px #0001,0 8px 36px #0002}
+.picks-bar{padding:6px;gap:13px;border-radius:48px;color:white;background:var(--ink);white-space:nowrap}
+.picks-toggle,.picks-send{gap:9px;min-height:44px;justify-content:center;border-radius:40px}
+.picks-toggle{padding:0 5px 0 8px}
+.picks-count{font-variant-numeric:tabular-nums;font-weight:500}
+.picks-toggle svg{width:13px}
+.picks-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+.picks-stack img{border-radius:8px;width:40px;height:32px;object-fit:cover;border:2px solid var(--ink)}
+.picks-stack img+img{margin-left:-23px}
+.picks-stack img:nth-last-child(2){transform:rotate(-6deg)}
+.picks-stack img:nth-last-child(3){transform:rotate(-12deg)}
+.picks .picks-bar .picks-send{background:var(--accent);color:white;padding:0 20px}
+.picks-bar :focus-visible{outline:2px solid white;outline-offset:1px}
+#picks-panel{
+  position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);
+  width:min(430px,100vw - 24px);border:1px solid #13131320;background:white;
+  padding:18px 16px 4px;border-radius:22px;max-height:calc(100vh - 106px);
+  max-height:calc(100dvh - 106px - env(safe-area-inset-bottom));overflow-y:auto
+}
+#picks-panel h2{font-size:26px}
+.picks-list{margin:15px 0 0;list-style:none;padding:0;font-size:14px;color:var(--muted);font-weight:500}
+.picks-list strong{display:block;color:var(--ink);font-size:16px;margin-bottom:2px}
+.picks-list li{gap:12px;padding:10px 0;border-top:1px solid var(--line);text-wrap:pretty}
+.picks-list img{width:66px;aspect-ratio:3/2;object-fit:cover}
+.picks-list button{font-size:25px;flex:none;margin-left:auto;margin-right:-7px;width:44px;height:44px}
+.picks-copy{min-height:44px;font-size:15px;color:var(--accent)}
+@media(max-width:460px){
+  .picks-label{display:none}
+  .picks{font-size:15px}
+  .picks-bar{gap:8px}
+  .picks-toggle{padding:0 5px;gap:7px}
+  .picks .picks-bar .picks-send{padding:0 14px}
+}
+@media(max-width:360px){.picks-list img{width:46px}.picks-list li{gap:8px}}
+@media(hover:hover){
+  .pick:hover,.picks-list button:hover{color:var(--accent)}
+  .picks .picks-bar .picks-send:hover{background:#bd0024;color:#fff}
+  .picks-copy:hover{text-decoration:underline}
+}
+@media(prefers-reduced-motion:no-preference){
+  .pick:active{transform:scale(.97)}
+  .pick[aria-pressed=true] svg{animation:mark .27s cubic-bezier(.15,.7,.25,1)}
+  .picks-toggle svg{transition:transform .23s ease}
+  #picks-panel:not([hidden]){transform-origin:50% 100%;animation:unfold .24s cubic-bezier(.16,.76,.22,1)}
+}
+@keyframes mark{from{transform:scale(.72) rotate(-25deg)}65%{transform:scale(1.13) rotate(3deg)}}
+@keyframes unfold{from{opacity:0;transform:translate(-50%,7px) scale(.98)}}
+
+/* A narrow red rim at the leading edge echoes the mark by the name. */
+.frame{position:relative;--origin:71% 55%}
+[data-scene=xray] .frame{--origin:76% 46%}
+.second-shot,.second-shot:before{position:absolute;inset:0;pointer-events:none}
+.second-shot:before{content:"";background:var(--accent)}
+.second-shot img{position:relative;background:#f7f7f8}
+.second-shot:before,.second-shot img{clip-path:ellipse(0% 0% at var(--origin))}
+.second-shot:not(.ready){visibility:hidden}
+@media(hover:hover) and (pointer:fine){
+  .sample:is(:hover,:focus-within) .second-shot.ready img,
+  .sample:is(:hover,:focus-within) .second-shot.ready:before{clip-path:ellipse(114% 95% at var(--origin))}
+  @media(prefers-reduced-motion:no-preference){
+    .second-shot:before,.frame .second-shot img{transition:clip-path .4s cubic-bezier(.33,.1,.23,1)}
+    [data-layout=grid] .frame .second-shot img{transition:clip-path .4s cubic-bezier(.33,.1,.23,1),transform .55s cubic-bezier(.14,.66,.28,1)}
+    .sample:hover .second-shot:before,.sample:hover .second-shot img{transition-duration:.88s,.55s;transition-delay:.12s,0s}
+    .sample:hover .second-shot img{transition-delay:.128s,0s}
+    .sample:focus-within .second-shot:before,.sample:focus-within .frame .second-shot img{transition:none}
+  }
+}
+@media(hover:none) and (prefers-reduced-motion:no-preference),(pointer:coarse) and (prefers-reduced-motion:no-preference){
+  .frame.seen .second-shot.ready:before,.frame.seen .second-shot.ready img{
+    animation:orbit-wipe 1.18s cubic-bezier(.33,.1,.23,1) .18s both
+  }
+  .frame.seen .second-shot.ready img{animation-delay:.19s}
+}
+@keyframes orbit-wipe{from{clip-path:ellipse(0% 0% at var(--origin))}to{clip-path:ellipse(114% 95% at var(--origin))}}

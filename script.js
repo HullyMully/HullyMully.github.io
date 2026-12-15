@@ -20,8 +20,9 @@
     }
   }
   cards.forEach(card => {
-    card.addEventListener('focus', () => show(card));
-    card.querySelector('.entry').addEventListener('pointerenter', event => {
+    const sample = card.closest('.sample');
+    sample.addEventListener('focusin', () => { if (card !== selected) show(card); });
+    sample.addEventListener('pointerenter', event => {
       if (event.pointerType === 'mouse' && card !== selected) show(card);
     });
   });
@@ -251,4 +252,162 @@
   new ResizeObserver(()=>{
     if (studio.open && frame) resize(width);
   }).observe(stage);
+})();
+
+/* Сохраняются только ключи выбранных демонстраций, никаких контактов. */
+(() => {
+  const effects = {
+    services: 'выбор услуг по зонам автомобиля',
+    light: 'смена освещения в интерьере',
+    xray: 'труба в разрезе с движением потока',
+    day: 'переход от утра к ночи по дуге солнца',
+    motion: 'управление движением по монтажной шкале',
+    route: 'глобус с маршрутами перелётов'
+  };
+  const dock = document.querySelector('.picks');
+  const toggle = dock.querySelector('.picks-toggle');
+  const stack = dock.querySelector('.picks-stack');
+  const panel = dock.querySelector('#picks-panel');
+  const list = dock.querySelector('.picks-list');
+  const send = dock.querySelector('.picks-send');
+  const copy = dock.querySelector('.picks-copy');
+  const still = matchMedia('(prefers-reduced-motion:reduce)');
+  const key = 'portfolio:picks:v1';
+  const items = new Map();
+  const chosen = new Set();
+  let draft, copyTimer;
+
+  function expand(open) {
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  function thumbnail(item) {
+    const img = new Image();
+    img.alt = '';
+    img.src = item.src;
+    return img;
+  }
+  function render() {
+    const show = chosen.size > 0;
+    dock.hidden = !show;
+    document.documentElement.classList.toggle('has-picks', show);
+    if (!show) expand(false);
+    for (const [id, item] of items) {
+      item.button.setAttribute('aria-pressed', String(chosen.has(id)));
+    }
+    const selected = [...chosen].map(id => items.get(id));
+    stack.replaceChildren(...selected.slice(-3).map(thumbnail));
+    dock.querySelector('.picks-count').textContent = chosen.size;
+    toggle.setAttribute('aria-label', 'Мой проект. Выбрано: ' + chosen.size);
+    list.replaceChildren(...selected.map(item => {
+      if (!item.row.querySelector('img')) item.row.prepend(thumbnail(item));
+      return item.row;
+    }));
+    const lines = selected.map(item => '• ' + item.name + ': ' + item.effect);
+    draft = 'Давид, привет! Хочу обсудить сайт. Вот что мне понравилось в твоих работах:\n\n' + lines.join('\n');
+    send.href = 'https://t.me/mullycyrus?text=' + encodeURIComponent(draft);
+    copy.textContent = 'Скопировать текст';
+  }
+  function change(id, fromList = false) {
+    const add = !chosen.has(id);
+    const index = [...chosen].indexOf(id);
+    const first = !chosen.size;
+    if (add) chosen.add(id);
+    else chosen.delete(id);
+    try { localStorage.setItem(key, JSON.stringify([...chosen])); } catch {}
+    render();
+    if (fromList) {
+      const row = list.children[Math.min(index, chosen.size - 1)];
+      (row ? row.querySelector('button') : items.get(id).button).focus();
+    }
+    if (add && !still.matches && dock.animate) {
+      const animated = first ? dock.querySelector('.picks-bar') : stack.lastElementChild;
+      animated.animate([
+        {transform: first ? 'translateY(12px)' : 'translateY(-9px) rotate(9deg)', opacity: .35},
+        {transform: 'none', opacity: 1}
+      ], {duration:255, easing:'cubic-bezier(.16,.76,.22,1)'});
+    }
+  }
+
+  document.querySelectorAll('.sample').forEach(sample => {
+    const id = sample.dataset.scene;
+    const name = sample.querySelector('h3').textContent;
+    const effect = effects[id];
+    const src = sample.querySelector('.frame img').src;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pick';
+    button.setAttribute('aria-label', 'В мой проект: ' + name + ', ' + effect);
+    button.innerHTML = '<svg aria-hidden="true" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="9.5"/><path d="M6 11h10M11 6v10"/><path d="m6 11 3.5 3.5 6.5-7"/></svg><span>В мой проект</span><span>Выбрано</span>';
+    button.addEventListener('click', () => change(id));
+    sample.append(button);
+    const row = document.createElement('li');
+    const text = document.createElement('div');
+    const title = document.createElement('strong');
+    title.textContent = name;
+    text.append(title, effect);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', 'Убрать: ' + name);
+    remove.textContent = '×';
+    remove.addEventListener('click', () => change(id, true));
+    row.append(text, remove);
+    items.set(id, {name, effect, button, row, src});
+  });
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(saved)) saved.forEach(id => { if (items.has(id)) chosen.add(id); });
+  } catch {}
+  render();
+  toggle.addEventListener('click', () => expand(panel.hidden));
+  document.addEventListener('pointerdown', e => {
+    if (!panel.hidden && !dock.contains(e.target)) expand(false);
+  });
+  document.addEventListener('focusin', e => {
+    if (!panel.hidden && !dock.contains(e.target)) expand(false);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !panel.hidden && !document.querySelector('dialog[open]')) {
+      expand(false);
+      toggle.focus();
+    }
+  });
+  copy.addEventListener('click', async () => {
+    const text = draft;
+    try {
+      await navigator.clipboard.writeText(text);
+      if (text !== draft) return;
+      clearTimeout(copyTimer);
+      copy.textContent = 'Скопировано';
+      copyTimer = setTimeout(() => { copy.textContent = 'Скопировать текст'; }, 1800);
+    } catch { window.prompt('Скопируйте текст', text); }
+  });
+})();
+
+/* The second shot is an enhancement; keep the first one until it decodes. */
+(() => {
+  const touch = matchMedia('(hover:none), (pointer:coarse)');
+  const observer = 'IntersectionObserver' in window && new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting || entry.intersectionRatio < .55) continue;
+      entry.target.classList.add('seen');
+      observer.unobserve(entry.target);
+    }
+  }, {threshold:.55});
+  for (const id of ['light', 'xray']) {
+    const frame = document.querySelector('[data-scene="' + id + '"] .frame');
+    const layer = document.createElement('span');
+    const photo = new Image();
+    layer.className = 'second-shot';
+    photo.alt = '';
+    photo.fetchPriority = 'low';
+    photo.decoding = 'async';
+    photo.addEventListener('load', () => {
+      layer.classList.add('ready');
+      if (touch.matches && observer) observer.observe(frame);
+    }, {once:true});
+    photo.src = frame.querySelector('img').src.replace('.webp','-after.webp');
+    layer.append(photo);
+    frame.append(layer);
+  }
 })();
